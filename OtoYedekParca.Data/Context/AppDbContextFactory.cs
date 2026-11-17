@@ -8,7 +8,7 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
     public AppDbContext CreateDbContext(string[] args)
     {
         var builder = new DbContextOptionsBuilder<AppDbContext>();
-        builder.UseNpgsql("Host=localhost;Database=OtoYedekParcaDb_YENI;Username=postgres;Password=admin123");
+        builder.UseNpgsql("Host=localhost;Port=5432;Database=OtoYedekParcaDb_YENI;Username=postgres;Password=admin123");
 
         return new AppDbContext(builder.Options);
     }

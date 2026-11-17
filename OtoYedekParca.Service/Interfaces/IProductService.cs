@@ -16,4 +16,5 @@ public interface IProductService
     Task<ServiceResult> DeleteProductAsync(int id);
     Task<ServiceResult<DashboardIstatistikDto>> GetDashboardStatsAsync();
     Task<ServiceResult<IEnumerable<UrunKartDto>>> GetUpdatedProductsAsync(DateTime since);
+    Task<ServiceResult<IEnumerable<SatisRaporDto>>> GetSatisRaporuAsync(DateTime baslangic, DateTime bitis);
 }

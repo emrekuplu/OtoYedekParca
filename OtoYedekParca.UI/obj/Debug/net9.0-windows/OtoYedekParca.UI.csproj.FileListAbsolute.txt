@@ -380,3 +380,5 @@ C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\obj\Debug\net9.0-windows
 C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\obj\Debug\net9.0-windows\OtoYedekParca.UI.pdb
 C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\obj\Debug\net9.0-windows\OtoYedekParca.UI.genruntimeconfig.cache
 C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\obj\Debug\net9.0-windows\ref\OtoYedekParca.UI.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\obj\Debug\net9.0-windows\Views\SatisRaporView.baml
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\obj\Debug\net9.0-windows\Views\SatisRaporView.g.cs

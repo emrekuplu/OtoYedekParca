@@ -1,5 +1,6 @@
 using OtoYedekParca.Core.DTOs;
 using OtoYedekParca.Core.Entities;
+using OtoYedekParca.Core.Enums;
 using OtoYedekParca.Core.Interfaces;
 using OtoYedekParca.Core.Results;
 using OtoYedekParca.Service.Interfaces;
@@ -51,6 +52,7 @@ public class ProductService : IProductService
             return ServiceResult.Error("Düşülecek stok adedi 0'dan büyük olmalıdır.");
 
         using var scope = _scopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var urun = await unitOfWork.Products.GetByIdAsync(urunId);
         if (urun == null)
@@ -61,6 +63,16 @@ public class ProductService : IProductService
 
         try
         {
+            var stokHareketi = new StokHareketi
+            {
+                UrunId = urun.Id,
+                HareketTipi = HareketTipi.Satis,
+                Adet = adet,
+                BirimSatisFiyati = urun.SatisFiyati,
+                IslemTarihi = DateTime.UtcNow
+            };
+
+            await context.StokHareketleri.AddAsync(stokHareketi);
             await unitOfWork.Products.UpdateStockAsync(urunId, urun.StokMiktari - adet);
             return ServiceResult.Success("Stok başarıyla düşüldü.");
         }
@@ -276,6 +288,60 @@ public class ProductService : IProductService
         var urunler = await unitOfWork.Products.GetUpdatedProductsAsync(since);
         var dtos = urunler.Select(MapToUrunKartDto);
         return ServiceResult<IEnumerable<UrunKartDto>>.Success(dtos);
+    }
+
+    public async Task<ServiceResult<IEnumerable<SatisRaporDto>>> GetSatisRaporuAsync(DateTime baslangic, DateTime bitis)
+    {
+        try
+        {
+            var localStart = baslangic.Kind == DateTimeKind.Utc ? baslangic.ToLocalTime() : baslangic;
+            var localEnd = bitis.Kind == DateTimeKind.Utc ? bitis.ToLocalTime() : bitis;
+
+            if (localStart.Date > localEnd.Date)
+            {
+                return ServiceResult<IEnumerable<SatisRaporDto>>.Error("Başlangıç tarihi bitiş tarihinden büyük olamaz.");
+            }
+
+            var startOfDayLocal = new DateTime(localStart.Year, localStart.Month, localStart.Day, 0, 0, 0, DateTimeKind.Local);
+            var endOfDayLocal = new DateTime(localEnd.Year, localEnd.Month, localEnd.Day, 23, 59, 59, 999, DateTimeKind.Local).AddTicks(9999);
+
+            var utcBaslangic = startOfDayLocal.ToUniversalTime();
+            var utcBitis = endOfDayLocal.ToUniversalTime();
+
+            using var scope = _scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
+
+            var rapor = await context.StokHareketleri
+                .AsNoTracking()
+                .Where(sh => sh.HareketTipi == HareketTipi.Satis
+                          && sh.IslemTarihi >= utcBaslangic
+                          && sh.IslemTarihi <= utcBitis
+                          && sh.Urun != null)
+                .GroupBy(sh => new
+                {
+                    sh.UrunId,
+                    sh.Urun!.ParcaAdi,
+                    sh.Urun.UreticiFirma,
+                    sh.Urun.Barkod
+                })
+                .Select(g => new SatisRaporDto
+                {
+                    UrunId = g.Key.UrunId,
+                    ParcaAdi = g.Key.ParcaAdi,
+                    UreticiFirma = g.Key.UreticiFirma,
+                    Barkod = g.Key.Barkod,
+                    ToplamSatilanAdet = g.Sum(x => x.Adet)
+                })
+                .OrderByDescending(r => r.ToplamSatilanAdet)
+                .ThenBy(r => r.ParcaAdi)
+                .ToListAsync();
+
+            return ServiceResult<IEnumerable<SatisRaporDto>>.Success(rapor);
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<IEnumerable<SatisRaporDto>>.Error($"Satış raporu alınırken bir hata oluştu. Detay: {ex.Message}");
+        }
     }
 
     private UrunKartDto MapToUrunKartDto(Urun u)

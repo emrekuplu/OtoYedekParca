@@ -16,7 +16,8 @@ public class NavigationService : ObservableObject, INavigationService
     private readonly Dictionary<Type, Type> _viewModelToViewMap = new()
     {
         { typeof(MarkalarViewModel), typeof(MarkalarView) },
-        { typeof(ParcaListeViewModel), typeof(ParcaListeView) }
+        { typeof(ParcaListeViewModel), typeof(ParcaListeView) },
+        { typeof(SatisRaporViewModel), typeof(SatisRaporView) }
     };
 
     public NavigationService(IServiceProvider serviceProvider)

@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Marka> Markalar { get; set; } = null!;
     public DbSet<ParcaBarkodKod> ParcaBarkodKodlari { get; set; } = null!;
     public DbSet<Kategori> Kategoriler { get; set; } = null!;
+    public DbSet<StokHareketi> StokHareketleri { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

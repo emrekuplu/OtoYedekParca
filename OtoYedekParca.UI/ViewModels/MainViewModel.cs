@@ -65,4 +65,16 @@ public partial class MainViewModel : ObservableObject
     {
         IsMaliyetGizli = !IsMaliyetGizli;
     }
+
+    [RelayCommand]
+    private void MarkalaraGit()
+    {
+        Navigation.NavigateTo<MarkalarViewModel>();
+    }
+
+    [RelayCommand]
+    private async Task SatisRaporunaGitAsync()
+    {
+        await Navigation.NavigateToAsync<SatisRaporViewModel>(async vm => await vm.InitializeAsync());
+    }
 }

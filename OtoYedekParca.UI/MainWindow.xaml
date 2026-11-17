@@ -29,7 +29,32 @@
                                FontFamily="Segoe UI"/>
                 </StackPanel>
 
-                <!-- Sağ taraf boş bırakıldı -->
+                <!-- Sağ Taraf: Ana Navigasyon Menüsü -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Command="{Binding MarkalaraGitCommand}"
+                            Background="#1E293B" Foreground="#E2E8F0"
+                            BorderBrush="#334155" BorderThickness="1"
+                            Padding="14,7" Margin="0,0,10,0"
+                            FontSize="13" FontWeight="SemiBold" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;"
+                                       FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="Markalar" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding SatisRaporunaGitCommand}"
+                            Background="#2563EB" Foreground="#FFFFFF"
+                            BorderThickness="0"
+                            Padding="14,7"
+                            FontSize="13" FontWeight="SemiBold" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9F9;"
+                                       FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="Satış Raporu" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 

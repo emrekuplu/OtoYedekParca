@@ -143,10 +143,12 @@ public partial class App : Application
         services.AddSingleton<MarkalarViewModel>();
         services.AddTransient<ParcaListeViewModel>();
         services.AddTransient<YeniParcaViewModel>();
+        services.AddTransient<SatisRaporViewModel>();
 
         services.AddTransient<MainWindow>();
         services.AddSingleton<MarkalarView>();
         services.AddTransient<ParcaListeView>();
+        services.AddTransient<SatisRaporView>();
         services.AddTransient<YeniParcaWindow>();
         services.AddTransient<YeniMarkaWindow>();
         

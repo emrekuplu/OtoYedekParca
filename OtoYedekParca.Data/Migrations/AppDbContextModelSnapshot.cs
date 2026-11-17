@@ -17,7 +17,7 @@ namespace OtoYedekParca.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.19")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -634,6 +634,41 @@ namespace OtoYedekParca.Data.Migrations
                     b.ToTable("ParcaBarkodKodlari");
                 });
 
+            modelBuilder.Entity("OtoYedekParca.Core.Entities.StokHareketi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Adet")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("BirimSatisFiyati")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("HareketTipi")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("IslemTarihi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("UrunId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IslemTarihi");
+
+                    b.HasIndex("UrunId");
+
+                    b.ToTable("StokHareketleri", (string)null);
+                });
+
             modelBuilder.Entity("OtoYedekParca.Core.Entities.Urun", b =>
                 {
                     b.Property<int>("Id")
@@ -728,6 +763,17 @@ namespace OtoYedekParca.Data.Migrations
                 {
                     b.HasOne("OtoYedekParca.Core.Entities.Urun", "Urun")
                         .WithMany("AlternatifKodlar")
+                        .HasForeignKey("UrunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Urun");
+                });
+
+            modelBuilder.Entity("OtoYedekParca.Core.Entities.StokHareketi", b =>
+                {
+                    b.HasOne("OtoYedekParca.Core.Entities.Urun", "Urun")
+                        .WithMany()
                         .HasForeignKey("UrunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
