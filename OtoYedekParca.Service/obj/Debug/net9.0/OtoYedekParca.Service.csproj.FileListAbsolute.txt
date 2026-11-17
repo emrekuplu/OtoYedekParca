@@ -15,3 +15,21 @@ C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Service\obj\Debug\net9.0\OtoYe
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Service\obj\Debug\net9.0\refint\OtoYedekParca.Service.dll
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.pdb
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Service\obj\Debug\net9.0\ref\OtoYedekParca.Service.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\bin\Debug\net9.0\OtoYedekParca.Service.deps.json
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\bin\Debug\net9.0\OtoYedekParca.Service.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\bin\Debug\net9.0\OtoYedekParca.Service.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\bin\Debug\net9.0\OtoYedekParca.Core.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\bin\Debug\net9.0\OtoYedekParca.Data.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\bin\Debug\net9.0\OtoYedekParca.Core.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\bin\Debug\net9.0\OtoYedekParca.Data.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.AssemblyInfo.cs
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.sourcelink.json
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedek.5593FA94.Up2Date
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\refint\OtoYedekParca.Service.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\OtoYedekParca.Service.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Service\obj\Debug\net9.0\ref\OtoYedekParca.Service.dll

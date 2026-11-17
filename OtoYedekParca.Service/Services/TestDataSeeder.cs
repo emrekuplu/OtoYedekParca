@@ -140,46 +140,29 @@ public class TestDataSeeder : ITestDataSeeder
             "Subaru", "Suzuki", "Tofaş", "Togg", "Toyota", "Vauxhall", "Volkswagen", "Volvo"
         };
 
-        var existingBrands = await context.Markalar.Include(m => m.Urunler).ToListAsync();
-        
-        var digerBrand = existingBrands.FirstOrDefault(b => b.Ad == "Diğer");
-        if (digerBrand == null)
+        var existingBrands = await context.Markalar.AsNoTracking().ToListAsync();
+        bool hasChanges = false;
+
+        if (!existingBrands.Any(b => b.Ad.Equals("Diğer", StringComparison.OrdinalIgnoreCase)))
         {
-            digerBrand = new Marka { Ad = "Diğer", LogoYolu = "Assets/Logos/default.png" };
-            context.Markalar.Add(digerBrand);
-            await context.SaveChangesAsync();
-            existingBrands.Add(digerBrand);
+            context.Markalar.Add(new Marka { Ad = "Diğer", LogoYolu = "Assets/Logos/default.png" });
+            hasChanges = true;
         }
 
-        var brandsToDelete = existingBrands.Where(b => !officialBrands.Contains(b.Ad) && b.Ad != "Diğer").ToList();
-
-        foreach (var b in brandsToDelete)
-        {
-            // Varsa bağlı parçaların foreign key hatası vermemesi için 'Diğer' markasına taşı
-            if (b.Urunler.Any())
-            {
-                foreach (var u in b.Urunler.ToList())
-                {
-                    u.UyumluMarkalar.Remove(b);
-                    if (!u.UyumluMarkalar.Any(m => m.Id == digerBrand.Id))
-                    {
-                        u.UyumluMarkalar.Add(digerBrand);
-                    }
-                }
-            }
-            context.Markalar.Remove(b);
-        }
-        await context.SaveChangesAsync();
-
-        // Yeni eklenen binek markaları veritabanına ekle
+        // Sadece eksik olan varsayılan binek markaları veritabanına ekle (kullanıcının eklediği özel markalara dokunma)
         foreach (var brandName in officialBrands)
         {
-            if (!existingBrands.Any(b => b.Ad == brandName))
+            if (!existingBrands.Any(b => b.Ad.Equals(brandName, StringComparison.OrdinalIgnoreCase)))
             {
                 var cleanName = brandName.ToLowerInvariant().Replace(" ", "-").Replace("ö", "o").Replace("ş", "s").Replace("ë", "e");
                 context.Markalar.Add(new Marka { Ad = brandName, LogoYolu = $"Assets/Logos/{cleanName}.png" });
+                hasChanges = true;
             }
         }
-        await context.SaveChangesAsync();
+
+        if (hasChanges)
+        {
+            await context.SaveChangesAsync();
+        }
     }
 }

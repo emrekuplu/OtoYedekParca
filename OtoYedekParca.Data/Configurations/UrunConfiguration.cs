@@ -17,7 +17,8 @@ public class UrunConfiguration : IEntityTypeConfiguration<Urun>
         
         builder.Property(u => u.GuncellenmeTarihi)
                .HasDefaultValueSql("CURRENT_TIMESTAMP")
-               .ValueGeneratedOnAddOrUpdate();
+               .ValueGeneratedOnAddOrUpdate()
+               .Metadata.SetAfterSaveBehavior(Microsoft.EntityFrameworkCore.Metadata.PropertySaveBehavior.Save);
                
         builder.HasIndex(u => u.GuncellenmeTarihi);
                

@@ -8,9 +8,9 @@
     ".NETCoreApp,Version=v9.0": {
       "OtoYedekParca.Service/1.0.0": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "9.0.19",
-          "Microsoft.EntityFrameworkCore.Relational": "9.0.19",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.19",
+          "Microsoft.EntityFrameworkCore": "9.0.23",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.23",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.23",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4",
           "OtoYedekParca.Core": "1.0.0",
           "OtoYedekParca.Data": "1.0.0"
@@ -19,146 +19,144 @@
           "OtoYedekParca.Service.dll": {}
         }
       },
-      "Microsoft.EntityFrameworkCore/9.0.19": {
+      "Microsoft.EntityFrameworkCore/9.0.23": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Abstractions": "9.0.19",
-          "Microsoft.EntityFrameworkCore.Analyzers": "9.0.19",
-          "Microsoft.Extensions.Caching.Memory": "9.0.19",
-          "Microsoft.Extensions.Logging": "9.0.19"
+          "Microsoft.EntityFrameworkCore.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Caching.Memory": "9.0.23",
+          "Microsoft.Extensions.Logging": "9.0.23"
         },
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.dll": {
-            "assemblyVersion": "9.0.19.0",
-            "fileVersion": "9.0.1926.37004"
+            "assemblyVersion": "9.0.23.0",
+            "fileVersion": "9.0.2326.52215"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Abstractions/9.0.19": {
+      "Microsoft.EntityFrameworkCore.Abstractions/9.0.23": {
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.Abstractions.dll": {
-            "assemblyVersion": "9.0.19.0",
-            "fileVersion": "9.0.1926.37004"
+            "assemblyVersion": "9.0.23.0",
+            "fileVersion": "9.0.2326.52215"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Analyzers/9.0.19": {},
-      "Microsoft.EntityFrameworkCore.Relational/9.0.19": {
+      "Microsoft.EntityFrameworkCore.Relational/9.0.23": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "9.0.19",
-          "Microsoft.Extensions.Caching.Memory": "9.0.19",
-          "Microsoft.Extensions.Configuration.Abstractions": "9.0.19",
-          "Microsoft.Extensions.Logging": "9.0.19"
+          "Microsoft.EntityFrameworkCore": "9.0.23",
+          "Microsoft.Extensions.Caching.Memory": "9.0.23",
+          "Microsoft.Extensions.Configuration.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Logging": "9.0.23"
         },
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.Relational.dll": {
-            "assemblyVersion": "9.0.19.0",
-            "fileVersion": "9.0.1926.37004"
+            "assemblyVersion": "9.0.23.0",
+            "fileVersion": "9.0.2326.52215"
           }
         }
       },
-      "Microsoft.Extensions.Caching.Abstractions/9.0.19": {
+      "Microsoft.Extensions.Caching.Abstractions/9.0.23": {
         "dependencies": {
-          "Microsoft.Extensions.Primitives": "9.0.19"
+          "Microsoft.Extensions.Primitives": "9.0.23"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Caching.Abstractions.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.Caching.Memory/9.0.19": {
+      "Microsoft.Extensions.Caching.Memory/9.0.23": {
         "dependencies": {
-          "Microsoft.Extensions.Caching.Abstractions": "9.0.19",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.19",
-          "Microsoft.Extensions.Logging.Abstractions": "9.0.19",
-          "Microsoft.Extensions.Options": "9.0.19",
-          "Microsoft.Extensions.Primitives": "9.0.19"
+          "Microsoft.Extensions.Caching.Abstractions": "9.0.23",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Options": "9.0.23",
+          "Microsoft.Extensions.Primitives": "9.0.23"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Caching.Memory.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.Configuration.Abstractions/9.0.19": {
+      "Microsoft.Extensions.Configuration.Abstractions/9.0.23": {
         "dependencies": {
-          "Microsoft.Extensions.Primitives": "9.0.19"
+          "Microsoft.Extensions.Primitives": "9.0.23"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.DependencyInjection/9.0.19": {
+      "Microsoft.Extensions.DependencyInjection/9.0.23": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.19"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.23"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.DependencyInjection.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.19": {
+      "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.23": {
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.Logging/9.0.19": {
+      "Microsoft.Extensions.Logging/9.0.23": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection": "9.0.19",
-          "Microsoft.Extensions.Logging.Abstractions": "9.0.19",
-          "Microsoft.Extensions.Options": "9.0.19"
+          "Microsoft.Extensions.DependencyInjection": "9.0.23",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Options": "9.0.23"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Logging.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.Logging.Abstractions/9.0.19": {
+      "Microsoft.Extensions.Logging.Abstractions/9.0.23": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.19"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.23"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Logging.Abstractions.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.Options/9.0.19": {
+      "Microsoft.Extensions.Options/9.0.23": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.19",
-          "Microsoft.Extensions.Primitives": "9.0.19"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Primitives": "9.0.23"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Options.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
-      "Microsoft.Extensions.Primitives/9.0.19": {
+      "Microsoft.Extensions.Primitives/9.0.23": {
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Primitives.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.1926.36724"
+            "fileVersion": "9.0.2326.52216"
           }
         }
       },
       "Npgsql/9.0.3": {
         "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "9.0.19"
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.23"
         },
         "runtime": {
           "lib/net8.0/Npgsql.dll": {
@@ -169,8 +167,8 @@
       },
       "Npgsql.EntityFrameworkCore.PostgreSQL/9.0.4": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "9.0.19",
-          "Microsoft.EntityFrameworkCore.Relational": "9.0.19",
+          "Microsoft.EntityFrameworkCore": "9.0.23",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.23",
           "Npgsql": "9.0.3"
         },
         "runtime": {
@@ -208,96 +206,89 @@
       "serviceable": false,
       "sha512": ""
     },
-    "Microsoft.EntityFrameworkCore/9.0.19": {
+    "Microsoft.EntityFrameworkCore/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-qWqqxrfEDfi3C/z0S/ACIA2gUnreRPHX74WE/dVnesbztNesYO4NLy76lE6FV/zDP4vH/pkvDr8h3Mq9+cFv/w==",
-      "path": "microsoft.entityframeworkcore/9.0.19",
-      "hashPath": "microsoft.entityframeworkcore.9.0.19.nupkg.sha512"
+      "sha512": "sha512-STODAl77rqY5XVoaq0zBRebtffgO2PqlIfUpD5RyiiATNfgj+QxuilQtywpHYPyW09LvJ0zubbmqQNX4bKDnmQ==",
+      "path": "microsoft.entityframeworkcore/9.0.23",
+      "hashPath": "microsoft.entityframeworkcore.9.0.23.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Abstractions/9.0.19": {
+    "Microsoft.EntityFrameworkCore.Abstractions/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-igPnmVL3DU2ZH/4DNeQqWttNrQpwwg0q6MWj5peZxtl0QVMDSeFtnt2yhhdSffklZKYsAFko1sh/va3z4y7S6A==",
-      "path": "microsoft.entityframeworkcore.abstractions/9.0.19",
-      "hashPath": "microsoft.entityframeworkcore.abstractions.9.0.19.nupkg.sha512"
+      "sha512": "sha512-TByHycrGcr44+ytVZJp+3e0X72sNP1kaM21vRGBqzh/A64UetS1eoko6V/58UmHrkW65UU5rXMfb7Z6RoN0D2Q==",
+      "path": "microsoft.entityframeworkcore.abstractions/9.0.23",
+      "hashPath": "microsoft.entityframeworkcore.abstractions.9.0.23.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Analyzers/9.0.19": {
+    "Microsoft.EntityFrameworkCore.Relational/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-yI5dQuvigJ6ICQECOlJDtrsUYcuDryv3qsZK1i6ZA/IzMzZ/VPkDzjE4r2LivuyVSGnkDRkH2cp4LmrhXARRKw==",
-      "path": "microsoft.entityframeworkcore.analyzers/9.0.19",
-      "hashPath": "microsoft.entityframeworkcore.analyzers.9.0.19.nupkg.sha512"
+      "sha512": "sha512-LUMNL1pLBJiYUC3/cjzw2802i59zy04mjDCKTHPF9YAV+rLkZT2/sBckErAbOYrNf7W379wUadQ9seLJShCfpA==",
+      "path": "microsoft.entityframeworkcore.relational/9.0.23",
+      "hashPath": "microsoft.entityframeworkcore.relational.9.0.23.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Relational/9.0.19": {
+    "Microsoft.Extensions.Caching.Abstractions/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-KAfYGG4LWRNn1G/vMRydxgOjuZoWUvdd5raUcIia/HPg1jUjlQzS386nUx5gt3YfKxpFJaCGxdsQ1nCZWuYR8A==",
-      "path": "microsoft.entityframeworkcore.relational/9.0.19",
-      "hashPath": "microsoft.entityframeworkcore.relational.9.0.19.nupkg.sha512"
+      "sha512": "sha512-cL9ZoKOQvX5OQOaScBPOEfm2sYmZ+0JteCq6qdlsijwu/jJJfWE6PA8tSFfA8HLNoOqzwvLtB2JqSi4tKVX4LA==",
+      "path": "microsoft.extensions.caching.abstractions/9.0.23",
+      "hashPath": "microsoft.extensions.caching.abstractions.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.Caching.Abstractions/9.0.19": {
+    "Microsoft.Extensions.Caching.Memory/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-qe/6m6wxRG+N5xTf4Z3lDBAiVu6oBCUyADJ5OzlFgukD9Vg/6zB3MNnNEFA7amZg8hjcS6F4OZBRmB07A+gmHQ==",
-      "path": "microsoft.extensions.caching.abstractions/9.0.19",
-      "hashPath": "microsoft.extensions.caching.abstractions.9.0.19.nupkg.sha512"
+      "sha512": "sha512-roQg2Pd9czmX659ac8I8H2eADfnWB5aLSLsHxx46ictjNPYiMqz0kKtdNFOjtiJtsvViOkZm9EHEoOMntyxcJA==",
+      "path": "microsoft.extensions.caching.memory/9.0.23",
+      "hashPath": "microsoft.extensions.caching.memory.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.Caching.Memory/9.0.19": {
+    "Microsoft.Extensions.Configuration.Abstractions/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-Y0w5LkBqWkDh5vYTKM+QKlzxpqegEtP86oDhFMXgx4tDkWL2t+rl4h2vxBHkvBtM/gM6PoLK9QCrnoclXtHtVQ==",
-      "path": "microsoft.extensions.caching.memory/9.0.19",
-      "hashPath": "microsoft.extensions.caching.memory.9.0.19.nupkg.sha512"
+      "sha512": "sha512-ROuwKeA4tvXJcHvIqy6yFDaxbVJGjbSiSsY9Cvo7ZO6MRavCv+HWJ++7zO3tpdTEjCO+qNQctkRTPhaGXJo0zQ==",
+      "path": "microsoft.extensions.configuration.abstractions/9.0.23",
+      "hashPath": "microsoft.extensions.configuration.abstractions.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.Configuration.Abstractions/9.0.19": {
+    "Microsoft.Extensions.DependencyInjection/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-M6h5lX6QWSSn7FDeRUHePZen/xvxPsuhcX1VpBfefafqavn2BnfxheR7BH5D5AIZGM7Nah0xJKnq2DublD4doQ==",
-      "path": "microsoft.extensions.configuration.abstractions/9.0.19",
-      "hashPath": "microsoft.extensions.configuration.abstractions.9.0.19.nupkg.sha512"
+      "sha512": "sha512-c2g+pXne/BAaEur5kCjYVylzqkEAYUfsUlXuNKIify1jcB/VcYXh5MQ5pCUqIoWZqtK8Bg1QJxRMnxmmiVrN5Q==",
+      "path": "microsoft.extensions.dependencyinjection/9.0.23",
+      "hashPath": "microsoft.extensions.dependencyinjection.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.DependencyInjection/9.0.19": {
+    "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-o/XFYSiV4a7eiCkf7W1GFAviVhHQAPY5bHrQRsNWAPT3GhJ3Af63vcFQjHivIrTNZITlPPaGWhBy7jykKYYyaQ==",
-      "path": "microsoft.extensions.dependencyinjection/9.0.19",
-      "hashPath": "microsoft.extensions.dependencyinjection.9.0.19.nupkg.sha512"
+      "sha512": "sha512-2q60LgJHMtJXWPvuOPOkPf1VUdPhdxrifB8y45eSzE2yCDcsM33oEkiSZv5uGo5Xzm/L8R/KaEce9z0F2CpxvQ==",
+      "path": "microsoft.extensions.dependencyinjection.abstractions/9.0.23",
+      "hashPath": "microsoft.extensions.dependencyinjection.abstractions.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.19": {
+    "Microsoft.Extensions.Logging/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-XgQ0aVWClYjYSBqbYrKC/xyZ1KHf+VVwNF3+d54jcaqnst30Q//ugs/FJwUztLZiph0gp85g7i/eB0556twO0Q==",
-      "path": "microsoft.extensions.dependencyinjection.abstractions/9.0.19",
-      "hashPath": "microsoft.extensions.dependencyinjection.abstractions.9.0.19.nupkg.sha512"
+      "sha512": "sha512-PmlCDc/jQvDCRelJdy2KWLJb3GwshDDULoUezW0yS7q/TDIGEDv54VSzrSqR8h6n7zjMjEmIxRhiO9ZL1nFipA==",
+      "path": "microsoft.extensions.logging/9.0.23",
+      "hashPath": "microsoft.extensions.logging.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.Logging/9.0.19": {
+    "Microsoft.Extensions.Logging.Abstractions/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-3cnWzJ/FLEhLiW+TJTWtTjVj6fwlsP8OrbJqgOP4J9feAKjmT77vmClakHlej+jnzBgpnVU0+SZwtEIOr+KS6A==",
-      "path": "microsoft.extensions.logging/9.0.19",
-      "hashPath": "microsoft.extensions.logging.9.0.19.nupkg.sha512"
+      "sha512": "sha512-8MEyxyKTME/AlM5w4kz0PxsUsiuHWOGBtl/bNgJHcVyBkBWRuWR3w3grESdmpvIU/CJ2KR2dmpM88N3gCaUbdA==",
+      "path": "microsoft.extensions.logging.abstractions/9.0.23",
+      "hashPath": "microsoft.extensions.logging.abstractions.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.Logging.Abstractions/9.0.19": {
+    "Microsoft.Extensions.Options/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-RpqMVoZ+NECJxLOZRjWOfjST0mULs4wb848mxG/CS9SMkVL6yi1sSIda4dGcsB01J2jUFd8hNwsaYl1gplU+Cw==",
-      "path": "microsoft.extensions.logging.abstractions/9.0.19",
-      "hashPath": "microsoft.extensions.logging.abstractions.9.0.19.nupkg.sha512"
+      "sha512": "sha512-4890hobN1MJ2H9rGt8Kibo6rwbdtkVcLbOyow6t937dU79WSw4XvlViPKii5do6xCj7/mIyIwC4br3VgO/PoJA==",
+      "path": "microsoft.extensions.options/9.0.23",
+      "hashPath": "microsoft.extensions.options.9.0.23.nupkg.sha512"
     },
-    "Microsoft.Extensions.Options/9.0.19": {
+    "Microsoft.Extensions.Primitives/9.0.23": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-FdPZy4kUSwFlIVZ3EkK9fdHw2RfblUwzflSb4kjVeGf9v2lX9IH+q2RGUovYMR7CVfKMc2y2Db/bZ2b4yiMfOg==",
-      "path": "microsoft.extensions.options/9.0.19",
-      "hashPath": "microsoft.extensions.options.9.0.19.nupkg.sha512"
-    },
-    "Microsoft.Extensions.Primitives/9.0.19": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-9hIg8PQiMnpVFIsEHm25Wi1gBrPa2pS1G75uveyDUVLXrNKqBap9WGwQIgO0s6LUgRAOdsSYnbKbNC5b1G5Pcg==",
-      "path": "microsoft.extensions.primitives/9.0.19",
-      "hashPath": "microsoft.extensions.primitives.9.0.19.nupkg.sha512"
+      "sha512": "sha512-exasnJ2Jqab52j2z4yyNUH3k8eA1lPJetl7ULYSAYcIA+jEnnfQy28WUed7sGQYm+XjGXoSH1vucSigkdKqaMg==",
+      "path": "microsoft.extensions.primitives/9.0.23",
+      "hashPath": "microsoft.extensions.primitives.9.0.23.nupkg.sha512"
     },
     "Npgsql/9.0.3": {
       "type": "package",

@@ -228,6 +228,7 @@ public partial class MarkalarViewModel : ObservableObject
                     if (result.IsSuccess)
                     {
                         MessageBox.Show(result.Message, "Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
+                        _cachedAllCards = null;
                         await LoadMarkalarAsync();
                     }
                     else
@@ -545,6 +546,7 @@ public partial class MarkalarViewModel : ObservableObject
         var window = _serviceProvider.GetRequiredService<YeniMarkaWindow>();
         if (window.ShowDialog() == true)
         {
+            _cachedAllCards = null;
             await LoadMarkalarAsync();
         }
     }
@@ -559,6 +561,7 @@ public partial class MarkalarViewModel : ObservableObject
         window.SetEditMode(card.MarkaId.Value, card.Baslik);
         if (window.ShowDialog() == true)
         {
+            _cachedAllCards = null;
             await LoadMarkalarAsync();
         }
     }

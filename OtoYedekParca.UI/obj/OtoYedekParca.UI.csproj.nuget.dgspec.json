@@ -1,35 +1,30 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj": {}
+    "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
+    "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj",
+        "projectUniqueName": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj",
         "projectName": "OtoYedekParca.Core",
-        "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj",
-        "packagesPath": "C:\\Users\\Dell\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\obj\\",
+        "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj",
+        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Dell\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {}
           }
@@ -44,10 +39,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "imports": [
             "net461",
@@ -62,16 +58,16 @@
           "warn": true,
           "downloadDependencies": [
             {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             }
           ],
           "frameworkReferences": {
@@ -79,45 +75,35 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
-        }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj": {
+    "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj",
+        "projectUniqueName": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj",
         "projectName": "OtoYedekParca.Data",
-        "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj",
-        "packagesPath": "C:\\Users\\Dell\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\obj\\",
+        "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj",
+        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Dell\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {
-              "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
-                "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj"
+              "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
+                "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj"
               }
             }
           }
@@ -132,10 +118,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
             "Microsoft.EntityFrameworkCore.Design": {
@@ -168,16 +155,16 @@
           "warn": true,
           "downloadDependencies": [
             {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             }
           ],
           "frameworkReferences": {
@@ -185,48 +172,38 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
-        }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj": {
+    "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj",
+        "projectUniqueName": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj",
         "projectName": "OtoYedekParca.Service",
-        "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj",
-        "packagesPath": "C:\\Users\\Dell\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Service\\obj\\",
+        "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj",
+        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Service\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Dell\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {
-              "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
-                "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj"
+              "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
+                "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj"
               },
-              "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj": {
-                "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj"
+              "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj": {
+                "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj"
               }
             }
           }
@@ -241,10 +218,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
             "Microsoft.EntityFrameworkCore": {
@@ -277,16 +255,16 @@
           "warn": true,
           "downloadDependencies": [
             {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             }
           ],
           "frameworkReferences": {
@@ -294,51 +272,41 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
-        }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj": {
+    "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj",
+        "projectUniqueName": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj",
         "projectName": "OtoYedekParca.UI",
-        "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj",
-        "packagesPath": "C:\\Users\\Dell\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.UI\\obj\\",
+        "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.UI\\OtoYedekParca.UI.csproj",
+        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.UI\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Dell\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0-windows"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net9.0-windows7.0": {
+          "net9.0-windows": {
+            "framework": "net9.0-windows7.0",
             "targetAlias": "net9.0-windows",
             "projectReferences": {
-              "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
-                "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj"
+              "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj": {
+                "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Core\\OtoYedekParca.Core.csproj"
               },
-              "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj": {
-                "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj"
+              "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj": {
+                "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Data\\OtoYedekParca.Data.csproj"
               },
-              "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj": {
-                "projectPath": "C:\\Users\\Dell\\Desktop\\OtoYedekParca\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj"
+              "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj": {
+                "projectPath": "C:\\Users\\User\\Desktop\\Yeni klasör (2)\\OtoYedekParca.Service\\OtoYedekParca.Service.csproj"
               }
             }
           }
@@ -353,10 +321,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
-        "net9.0-windows7.0": {
+        "net9.0-windows": {
+          "framework": "net9.0-windows7.0",
           "targetAlias": "net9.0-windows",
           "dependencies": {
             "CommunityToolkit.Mvvm": {
@@ -379,7 +348,7 @@
             },
             "System.Text.Json": {
               "target": "Package",
-              "version": "[9.0.19, )"
+              "version": "[9.0.23, )"
             }
           },
           "imports": [
@@ -395,16 +364,20 @@
           "warn": true,
           "downloadDependencies": [
             {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[9.0.23, 9.0.23]"
             },
             {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[9.0.6, 9.0.6]"
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
             }
           ],
           "frameworkReferences": {
@@ -415,12 +388,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
-        }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

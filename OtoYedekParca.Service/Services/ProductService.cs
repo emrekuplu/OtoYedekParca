@@ -47,6 +47,9 @@ public class ProductService : IProductService
 
     public async Task<ServiceResult> DecreaseStockAsync(int urunId, int adet = 1)
     {
+        if (adet <= 0)
+            return ServiceResult.Error("Düşülecek stok adedi 0'dan büyük olmalıdır.");
+
         using var scope = _scopeFactory.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var urun = await unitOfWork.Products.GetByIdAsync(urunId);
@@ -69,6 +72,9 @@ public class ProductService : IProductService
 
     public async Task<ServiceResult> IncreaseStockAsync(int urunId, int adet = 1)
     {
+        if (adet <= 0)
+            return ServiceResult.Error("Artırılacak stok adedi 0'dan büyük olmalıdır.");
+
         using var scope = _scopeFactory.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var urun = await unitOfWork.Products.GetByIdAsync(urunId);
@@ -132,6 +138,7 @@ public class ProductService : IProductService
             AlisFiyati = dto.AlisFiyati,
             SatisFiyati = dto.SatisFiyati,
             KritikStok = dto.KritikStok,
+            GuncellenmeTarihi = DateTime.UtcNow,
             UyumluMarkalar = new List<Marka>(),
             AlternatifKodlar = dto.AlternatifKodlar.Select(k => new ParcaBarkodKod
             {
@@ -180,6 +187,7 @@ public class ProductService : IProductService
         urun.SatisFiyati = dto.SatisFiyati;
         urun.KritikStok = dto.KritikStok;
         urun.KategoriId = dto.KategoriId;
+        urun.GuncellenmeTarihi = DateTime.UtcNow;
 
         urun.UyumluMarkalar.Clear();
         foreach (var markaId in dto.SecilenMarkaIdleri)

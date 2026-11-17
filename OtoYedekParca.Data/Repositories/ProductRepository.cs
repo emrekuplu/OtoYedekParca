@@ -94,6 +94,7 @@ public class ProductRepository : IProductRepository
         if (urun != null)
         {
             urun.StokMiktari = yeniStok;
+            urun.GuncellenmeTarihi = DateTime.UtcNow;
             try
             {
                 await _context.SaveChangesAsync();

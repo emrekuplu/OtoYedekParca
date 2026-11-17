@@ -27,7 +27,21 @@ public class NavigationService : ObservableObject, INavigationService
     public object? CurrentView
     {
         get => _currentView;
-        private set => SetProperty(ref _currentView, value);
+        private set
+        {
+            if (!ReferenceEquals(_currentView, value))
+            {
+                if (_currentView is System.Windows.FrameworkElement oldElement && oldElement.DataContext is IDisposable disposableVm)
+                {
+                    disposableVm.Dispose();
+                }
+                else if (_currentView is IDisposable disposableView)
+                {
+                    disposableView.Dispose();
+                }
+            }
+            SetProperty(ref _currentView, value);
+        }
     }
 
     private UserControl ResolveView<TViewModel>(TViewModel viewModel) where TViewModel : ObservableObject

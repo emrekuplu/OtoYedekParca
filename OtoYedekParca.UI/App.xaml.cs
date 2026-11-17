@@ -95,7 +95,7 @@ public partial class App : Application
                         ";
                         await context.Database.ExecuteSqlRawAsync(sql);
 
-                        // Marka listesi temizliği ve binek araç güncellemesi
+                        // Eksik varsayılan binek araç markalarını tamamla (özel markalara dokunmaz)
                         var seeder = scope.ServiceProvider.GetRequiredService<ITestDataSeeder>();
                         await seeder.SyncBrandsAsync();
 

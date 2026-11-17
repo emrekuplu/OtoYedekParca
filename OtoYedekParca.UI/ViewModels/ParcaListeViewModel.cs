@@ -16,7 +16,7 @@ using System.Text.Json;
 
 namespace OtoYedekParca.UI.ViewModels;
 
-public partial class ParcaListeViewModel : ObservableObject
+public partial class ParcaListeViewModel : ObservableObject, IDisposable
 {
     private readonly IProductService _productService;
     private readonly INavigationService _navigationService;
@@ -24,6 +24,7 @@ public partial class ParcaListeViewModel : ObservableObject
     private readonly IBackupService _backupService;
     private readonly IDatabaseNotificationService _notificationService;
     private readonly IServiceScopeFactory _scopeFactory;
+    private bool _isDisposed;
 
     [ObservableProperty]
     private string _baslik = string.Empty;
@@ -124,6 +125,8 @@ public partial class ParcaListeViewModel : ObservableObject
 
     private async void NotificationService_OnVeriDegisti(object? sender, string e)
     {
+        if (_isDisposed) return;
+
         try
         {
             int? changedId = null;
@@ -588,15 +591,18 @@ public partial class ParcaListeViewModel : ObservableObject
     public async Task StokAzaltAsync(UrunKartDto urun)
     {
         if (urun == null || urun.StokMiktari <= 0) return;
-        
-        urun.StokMiktari--;
+
         try
         {
-            using var scope = _scopeFactory.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
-            await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteUpdateAsync(
-                System.Linq.Queryable.Where(context.Urunler, u => u.Id == urun.Id),
-                s => s.SetProperty(u => u.StokMiktari, urun.StokMiktari));
+            var result = await _productService.DecreaseStockAsync(urun.Id, 1);
+            if (result.IsSuccess)
+            {
+                urun.StokMiktari--;
+            }
+            else
+            {
+                MessageBox.Show(result.Message, "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         catch (Exception ex)
         {
@@ -608,15 +614,18 @@ public partial class ParcaListeViewModel : ObservableObject
     public async Task StokArtirAsync(UrunKartDto urun)
     {
         if (urun == null) return;
-        
-        urun.StokMiktari++;
+
         try
         {
-            using var scope = _scopeFactory.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
-            await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteUpdateAsync(
-                System.Linq.Queryable.Where(context.Urunler, u => u.Id == urun.Id),
-                s => s.SetProperty(u => u.StokMiktari, urun.StokMiktari));
+            var result = await _productService.IncreaseStockAsync(urun.Id, 1);
+            if (result.IsSuccess)
+            {
+                urun.StokMiktari++;
+            }
+            else
+            {
+                MessageBox.Show(result.Message, "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         catch (Exception ex)
         {
@@ -693,5 +702,18 @@ public partial class ParcaListeViewModel : ObservableObject
         {
             await InitializeTumParcalar();
         }
+    }
+
+    public void Dispose()
+    {
+        if (_isDisposed) return;
+        _isDisposed = true;
+
+        _notificationService.OnVeriDegisti -= NotificationService_OnVeriDegisti;
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        _searchCts = null;
+
+        GC.SuppressFinalize(this);
     }
 }
