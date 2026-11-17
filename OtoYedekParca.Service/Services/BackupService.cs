@@ -1,0 +1,139 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using OtoYedekParca.Core.Interfaces;
+using OtoYedekParca.Core.Results;
+using OtoYedekParca.Data.Context;
+using OtoYedekParca.Service.Interfaces;
+
+namespace OtoYedekParca.Service.Services;
+
+public class BackupService : IBackupService
+{
+    private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _scopeFactory;
+
+    public BackupService(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopeFactory)
+    {
+        _scopeFactory = scopeFactory;
+    }
+
+    public async Task<ServiceResult<string>> BackupDatabaseAsync(string filePath)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var backupData = new
+            {
+                BackupDate = DateTime.Now,
+                Brands = await context.Markalar.AsNoTracking().ToListAsync(),
+                Products = await context.Urunler
+                    .Include(p => p.UyumluMarkalar)
+                    .Include(p => p.AlternatifKodlar)
+                    .AsNoTracking()
+                    .ToListAsync()
+            };
+
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                ReferenceHandler = ReferenceHandler.IgnoreCycles
+            };
+
+            await using var stream = File.Create(filePath);
+            await JsonSerializer.SerializeAsync(stream, backupData, options);
+
+            return ServiceResult<string>.Success(filePath, "Yedekleme başarıyla tamamlandı.");
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<string>.Error($"Yedekleme sırasında bir hata oluştu: {ex.Message}");
+        }
+    }
+
+    public async Task<ServiceResult<bool>> RestoreDatabaseAsync(string filePath)
+    {
+        try
+        {
+            if (!File.Exists(filePath))
+                return ServiceResult<bool>.Error("Seçilen yedek dosyası bulunamadı.");
+
+            var jsonContent = await File.ReadAllTextAsync(filePath);
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                ReferenceHandler = ReferenceHandler.IgnoreCycles
+            };
+
+            var backupData = JsonSerializer.Deserialize<BackupDto>(jsonContent, options);
+
+            if (backupData == null || (backupData.Brands == null && backupData.Products == null))
+                return ServiceResult<bool>.Error("Yedek dosyası bozuk veya beklenen formatta değil.");
+
+            using var scope = _scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            using var transaction = await context.Database.BeginTransactionAsync();
+
+            try
+            {
+                await context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE \"Markalar\", \"Urunler\", \"ParcaBarkodKodlari\", \"UrunMarkalar\" CASCADE;");
+
+                var brands = backupData.Brands ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka>();
+                var products = backupData.Products ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Urun>();
+
+                await context.Markalar.AddRangeAsync(brands);
+                
+                foreach (var product in products)
+                {
+                    var relMarkalar = product.UyumluMarkalar?.ToList() ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka>();
+                    product.UyumluMarkalar?.Clear();
+                    
+                    foreach (var rm in relMarkalar)
+                    {
+                        var existingMarka = brands.FirstOrDefault(b => b.Id == rm.Id);
+                        if (existingMarka != null)
+                        {
+                            product.UyumluMarkalar ??= new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka>();
+                            product.UyumluMarkalar.Add(existingMarka);
+                        }
+                    }
+                    await context.Urunler.AddAsync(product);
+                }
+
+                await context.SaveChangesAsync();
+
+                await context.Database.ExecuteSqlRawAsync(@"
+                    SELECT setval(pg_get_serial_sequence('""Markalar""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""Markalar"";
+                    SELECT setval(pg_get_serial_sequence('""Urunler""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""Urunler"";
+                    SELECT setval(pg_get_serial_sequence('""ParcaBarkodKodlari""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""ParcaBarkodKodlari"";
+                ");
+
+                await transaction.CommitAsync();
+
+                return ServiceResult<bool>.Success(true, "Yedekten dönme işlemi başarıyla tamamlandı.");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult<bool>.Error($"Veritabanı geri yüklenirken hata oluştu: {ex.Message}");
+            }
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<bool>.Error($"Yedek dosyası okunurken hata oluştu: {ex.Message}");
+        }
+    }
+}
+
+public class BackupDto
+{
+    public DateTime BackupDate { get; set; }
+    public System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka> Brands { get; set; } = new();
+    public System.Collections.Generic.List<OtoYedekParca.Core.Entities.Urun> Products { get; set; } = new();
+}

@@ -1,0 +1,610 @@
+<UserControl x:Class="OtoYedekParca.UI.Views.ParcaListeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F8FAFC">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding YenileCommand}"/>
+    </UserControl.InputBindings>
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ─── Header & Actions ──────────────────────────────────── -->
+        <Grid Grid.Row="0" Margin="20,16,20,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol Taraf -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Geri Dön -->
+                <Button Content="⬅ Markalara Dön"
+                        Command="{Binding GeriDonCommand}"
+                        Style="{StaticResource BtnSecondary}"
+                        BorderThickness="1"/>
+
+                <!-- Başlık -->
+                <TextBlock Text="{Binding Baslik}"
+                           FontSize="20" FontWeight="Bold" Foreground="#0F172A"
+                           Margin="20,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Sağ Taraf -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                
+                <!-- Yenile -->
+                <Button Height="36" BorderBrush="#E2E8F0" Background="#FFFFFF" Padding="10,6" Margin="0,0,8,0"
+                        VerticalAlignment="Center" Command="{Binding YenileCommand}" Style="{StaticResource BtnSecondary}">
+                    <StackPanel Orientation="Horizontal">
+                        <!-- Segoe MDL2: E72C = Refresh -->
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;"
+                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" Foreground="#0F172A"/>
+                        <TextBlock Text="Yenile" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#0F172A"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- + Yeni Parça Ekle -->
+                <Button Height="36" Background="#2563EB" Foreground="#FFFFFF" Padding="14,6" Margin="0,0,12,0"
+                        VerticalAlignment="Center" Command="{Binding OpenYeniParcaModalCommand}" BorderThickness="0" Style="{StaticResource BtnPrimary}">
+                    <StackPanel Orientation="Horizontal">
+                        <!-- Segoe MDL2: E710 = Add/Plus -->
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;"
+                                   FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="Yeni Parça Ekle" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Arama Kutusu -->
+                <Border Width="280" Height="36"
+                        Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1"
+                        CornerRadius="8" Margin="0" VerticalAlignment="Center">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- Segoe MDL2: E721 = Search -->
+                        <TextBlock Grid.Column="0"
+                                   FontFamily="Segoe MDL2 Assets" Text="&#xE721;"
+                                   FontSize="13" Foreground="#94A3B8"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                        <TextBox x:Name="TxtArama" Grid.Column="1"
+                                 Text="{Binding ListeFiltre, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="Transparent" BorderThickness="0"
+                                 FontSize="13" Foreground="#0F172A"
+                                 VerticalContentAlignment="Center" Padding="0,0,8,0"/>
+
+                        <TextBlock Grid.Column="1" Text="Bu listede ara (Ad, Barkod, OEM)..."
+                                   FontSize="13" Foreground="#94A3B8"
+                                   VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,8,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=TxtArama}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Text, ElementName=TxtArama}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- ─── Ana Kart: DataGrid ────────────────────────────────── -->
+        <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="10"
+                BorderBrush="#E2E8F0" BorderThickness="1"
+                Margin="20,10,20,16" Padding="0">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" Opacity="0.03" BlurRadius="10" ShadowDepth="2" Direction="270"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>  <!-- Kategori Çipleri -->
+                    <RowDefinition Height="*"/>     <!-- DataGrid -->
+                    <RowDefinition Height="40"/>    <!-- Alt Özet Barı -->
+                </Grid.RowDefinitions>
+
+                <!-- Kategori Çipleri -->
+                <StackPanel Grid.Row="0" Margin="16,16,16,8">
+                    <!-- Ana Kategori Hapları -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+                        <ListBox ItemsSource="{Binding AnaKategoriler}"
+                                 SelectedItem="{Binding SeciliAnaKategori}"
+                                 Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Hidden">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,6"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="border"
+                                                        Background="#FFFFFF" BorderBrush="#E2E8F0"
+                                                        BorderThickness="1" CornerRadius="16"
+                                                        Padding="14,6" Margin="0,0,6,0">
+                                                    <TextBlock x:Name="txt" Text="{Binding Ad}"
+                                                               Foreground="#475569" FontSize="12" FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#F1F5F9"/>
+                                                        <Setter TargetName="txt"    Property="Foreground" Value="#0F172A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="border" Property="Background"       Value="#2563EB"/>
+                                                        <Setter TargetName="border" Property="BorderThickness"  Value="0"/>
+                                                        <Setter TargetName="txt"    Property="Foreground"       Value="White"/>
+                                                        <Setter TargetName="txt"    Property="FontWeight"       Value="Bold"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </ScrollViewer>
+
+                    <!-- Alt Parça Grubu Çipleri -->
+                    <Border Background="#F8FAFC" Padding="4,2" CornerRadius="8" Margin="0,4,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AltKategoriPanelGorunur}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <ScrollViewer HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+                            <ListBox ItemsSource="{Binding AltKategoriler}"
+                                     SelectedItem="{Binding SeciliAltKategori}"
+                                     Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Hidden">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="border"
+                                                            Background="Transparent" CornerRadius="12"
+                                                            Padding="10,4" Margin="0,0,4,0">
+                                                        <TextBlock x:Name="txt" Text="{Binding Ad}"
+                                                                   Foreground="#64748B" FontSize="11" FontWeight="Medium"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="border" Property="Background" Value="#DBEAFE"/>
+                                                            <Setter TargetName="txt"    Property="Foreground" Value="#1D4ED8"/>
+                                                            <Setter TargetName="txt"    Property="FontWeight" Value="Bold"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                        </ScrollViewer>
+                    </Border>
+                </StackPanel>
+
+                <!-- DataGrid -->
+                <Grid Grid.Row="1">
+                    <DataGrid x:Name="MainDataGrid"
+                              ItemsSource="{Binding Urunler}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False" CanUserDeleteRows="False"
+                              IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                              HorizontalAlignment="Stretch"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              EnableRowVirtualization="True"
+                              EnableColumnVirtualization="False"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              VirtualizingPanel.ScrollUnit="Pixel"
+                              VirtualizingPanel.CacheLength="2"
+                              VirtualizingPanel.CacheLengthUnit="Page"
+                              ScrollViewer.CanContentScroll="True"
+                              ScrollViewer.IsDeferredScrollingEnabled="True"
+                              MinRowHeight="48"
+                              FocusVisualStyle="{x:Null}"
+                              Background="Transparent"
+                              RowBackground="#FFFFFF"
+                              AlternatingRowBackground="#F8FAFC"
+                              Foreground="#1E293B"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              HorizontalGridLinesBrush="#F1F5F9"
+                              VerticalContentAlignment="Center">
+
+                        <DataGrid.Resources>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"                     Color="#F0F9FF"/>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"                 Color="#0F172A"/>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}"    Color="#F0F9FF"/>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#0F172A"/>
+
+                            <!-- DataGridRow -->
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Foreground"       Value="#1E293B"/>
+                                <Setter Property="MinHeight"        Value="68"/>
+                                <Setter Property="BorderThickness"  Value="0,0,0,1"/>
+                                <Setter Property="BorderBrush"      Value="#F1F5F9"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F8FAFC"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#F0F9FF"/>
+                                        <Setter Property="Foreground" Value="#0F172A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+
+                            <!-- DataGridCell -->
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="BorderThickness"  Value="0"/>
+                                <Setter Property="Padding"          Value="12,0"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridCell">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Foreground" Value="#0F172A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Resources>
+
+                        <!-- DataGrid Kolon Header Stili -->
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background"      Value="#F1F5F9"/>
+                                <Setter Property="Foreground"      Value="#475569"/>
+                                <Setter Property="FontWeight"      Value="SemiBold"/>
+                                <Setter Property="FontSize"        Value="12"/>
+                                <Setter Property="Height"          Value="38"/>
+                                <Setter Property="Padding"         Value="12,0"/>
+                                <Setter Property="BorderBrush"     Value="#CBD5E1"/>
+                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridColumnHeader">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+
+                        <DataGrid.Columns>
+                            <!-- 1. Ürün & Parça Bilgisi -->
+                            <DataGridTemplateColumn Header="Ürün &amp; Parça Bilgisi" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="4,6,4,6">
+                                            <TextBlock Text="{Binding ParcaAdi, Mode=OneTime}"
+                                                       FontSize="14" FontWeight="SemiBold" Foreground="#0F172A"
+                                                       Margin="0,0,0,6" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+
+                                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
+                                                <!-- Barkod Rozeti -->
+                                                <Border Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1"
+                                                        CornerRadius="6" Padding="8,3" Margin="0,0,8,4" Cursor="Hand"
+                                                        ToolTip="Barkodu kopyalamak için tıklayın">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Barkod}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Barkod}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Border.InputBindings>
+                                                        <MouseBinding MouseAction="LeftClick"
+                                                                      Command="{Binding DataContext.KopyalaCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                                      CommandParameter="{Binding Barkod}"/>
+                                                    </Border.InputBindings>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="Barkod: " FontSize="12" FontWeight="Medium" Foreground="#64748B"/>
+                                                        <TextBlock Text="{Binding Barkod, Mode=OneTime}" FontSize="12" FontWeight="Bold" Foreground="#1E293B"/>
+                                                        <!-- Segoe MDL2: E8C8 = Copy -->
+                                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C8;"
+                                                                   FontSize="11" Foreground="#94A3B8" Margin="5,0,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <!-- OEM Kodu Rozeti -->
+                                                <Border Background="#EEF2FF" BorderBrush="#C7D2FE" BorderThickness="1"
+                                                        CornerRadius="6" Padding="8,3" Margin="0,0,8,4" Cursor="Hand"
+                                                        ToolTip="OEM kodunu kopyalamak için tıklayın">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding OEMKodlariMetni}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding OEMKodlariMetni}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Border.InputBindings>
+                                                        <MouseBinding MouseAction="LeftClick"
+                                                                      Command="{Binding DataContext.KopyalaCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                                      CommandParameter="{Binding OEMKodlariMetni}"/>
+                                                    </Border.InputBindings>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="OEM: " FontSize="12" FontWeight="Medium" Foreground="#4F46E5"/>
+                                                        <TextBlock Text="{Binding OEMKodlariMetni, Mode=OneTime}" FontSize="12" FontWeight="Bold" Foreground="#3730A3"/>
+                                                        <!-- Segoe MDL2: E8C8 = Copy -->
+                                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C8;"
+                                                                   FontSize="11" Foreground="#818CF8" Margin="5,0,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <!-- Raf Konumu Rozeti -->
+                                                <Border Background="#E0F2FE" BorderBrush="#BAE6FD" BorderThickness="1"
+                                                        CornerRadius="6" Padding="8,3" Margin="0,0,8,4">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding RafKonumu}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding RafKonumu}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <!-- Segoe MDL2: E707 = MapPin / Location -->
+                                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE707;"
+                                                                   FontSize="11" Foreground="#0284C7" Margin="0,0,4,0"/>
+                                                        <TextBlock Text="Raf: " FontSize="12" FontWeight="Medium" Foreground="#0284C7"/>
+                                                        <TextBlock Text="{Binding RafKonumu, Mode=OneTime}" FontSize="12" FontWeight="Bold" Foreground="#0369A1"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 2. Üretici / Marka -->
+                            <DataGridTemplateColumn Header="Üretici / Marka" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1"
+                                                CornerRadius="6" Padding="10,4"
+                                                HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding UreticiFirma, Mode=OneTime}"
+                                                       FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 3. Stok Durumu -->
+                            <DataGridTemplateColumn Header="Stok Durumu" Width="160">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                                CornerRadius="8" Width="135" Height="30" Padding="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Grid VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="26"/>
+                                                </Grid.ColumnDefinitions>
+                                                <!-- [-] Butonu -->
+                                                <Button Grid.Column="0" Content="−"
+                                                        Command="{Binding DataContext.StokAzaltCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#FEE2E2" Foreground="#DC2626"
+                                                        FontSize="13" FontWeight="Bold" Margin="0"
+                                                        BorderThickness="0" Cursor="Hand" Height="24" Width="24">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                                                                <TextBlock Text="{TemplateBinding Content}"
+                                                                           Foreground="{TemplateBinding Foreground}"
+                                                                           FontWeight="{TemplateBinding FontWeight}"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                                <!-- Stok Metni -->
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding StokMiktari, StringFormat='{}{0} Adet'}"
+                                                           FontSize="12" FontWeight="Bold" Foreground="#0F172A"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <!-- [+] Butonu -->
+                                                <Button Grid.Column="2" Content="+"
+                                                        Command="{Binding DataContext.StokArtirCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#DCFCE7" Foreground="#16A34A"
+                                                        FontSize="13" FontWeight="Bold" Margin="0"
+                                                        BorderThickness="0" Cursor="Hand" Height="24" Width="24">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                                                                <TextBlock Text="{TemplateBinding Content}"
+                                                                           Foreground="{TemplateBinding Foreground}"
+                                                                           FontWeight="{TemplateBinding FontWeight}"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 4. Satış Fiyatı -->
+                            <DataGridTemplateColumn Header="Satış Fiyatı" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding SatisFiyati, StringFormat='₺ {0:N2}', Mode=OneTime}"
+                                                   FontSize="15" FontWeight="Bold" Foreground="#0F172A"
+                                                   VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 5. İşlemler -->
+                            <DataGridTemplateColumn Header="İşlemler" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.DuzenleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Width="34" Height="34"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                Cursor="Hand" ToolTip="Parçayı Düzenle / Sil">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="BtnBorder"
+                                                            Background="#F1F5F9"
+                                                            BorderBrush="#E2E8F0"
+                                                            BorderThickness="1"
+                                                            CornerRadius="6">
+                                                        <!-- Segoe MDL2: E70F = Edit -->
+                                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;"
+                                                                   FontSize="13"
+                                                                   Foreground="#2563EB"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="BtnBorder" Property="Background" Value="#E2E8F0"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="BtnBorder" Property="Background" Value="#CBD5E1"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Boş Liste Mesajı -->
+                    <TextBlock Text="Bu markaya ait parça bulunamadı. Yeni parça eklemek için yukarıdaki butonu kullanın."
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontSize="15" Foreground="#64748B" Visibility="Collapsed">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Items.Count, ElementName=MainDataGrid}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <!-- Alt Özet & Durum Çubuğu -->
+                <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0"
+                        BorderThickness="0,1,0,0" CornerRadius="0,0,10,10" Padding="16,0">
+                    <Grid VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Urunler.Count, StringFormat='Toplam {0} çeşit parça listeleniyor'}"
+                                   FontSize="12" Foreground="#64748B" HorizontalAlignment="Left"/>
+                        <!-- Segoe MDL2: E73E = Sync / Aktif -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;"
+                                       FontSize="11" Foreground="#10B981" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Canlı Senkronizasyon Aktif"
+                                       FontSize="11" Foreground="#10B981" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Toast Bildirimi -->
+                <Border HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Margin="0,0,24,24" CornerRadius="8"
+                        Background="#0F172A" BorderBrush="#334155" BorderThickness="1"
+                        Padding="14,10" Panel.ZIndex="999"
+                        Visibility="{Binding BildirimGorunur, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Segoe MDL2: E73E = CheckMark / Sync -->
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;"
+                                   FontSize="13" Foreground="#22C55E" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding BildirimMetni}"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

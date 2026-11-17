@@ -1,0 +1,45 @@
+<Window x:Class="OtoYedekParca.UI.Views.YeniMarkaWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Name="ModalWindow"
+        Title="Yeni Araç Markası Ekle" Height="270" Width="460"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#F8FAFC" Foreground="#0F172A"
+        FontFamily="Segoe UI">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock x:Name="HeaderTitle"
+                       Text="Yeni Araç Markası Ekle"
+                       FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
+            <TextBlock x:Name="HeaderSubtitle"
+                       Text="Listede bulunmayan yeni veya nadir bir araç markası tanımlayın."
+                       FontSize="12" Foreground="#64748B" Margin="0,4,0,12"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center">
+            <TextBlock Text="Marka Adı *" FontWeight="SemiBold" Margin="0,0,0,6" Foreground="#1E293B"/>
+            <TextBox x:Name="MarkaAdiTextBox"
+                     Padding="10,8" FontSize="14"
+                     BorderBrush="#CBD5E1" Background="White" Foreground="#0F172A"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2" Margin="0,15,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Vazgeç" Click="Vazgec_Click"
+                        Background="#F1F5F9" Foreground="#334155"
+                        BorderBrush="#E2E8F0" BorderThickness="1"
+                        Padding="18,8" Margin="0,0,10,0" FontWeight="SemiBold"/>
+                <Button Content="Kaydet" Click="Kaydet_Click"
+                        Background="#2563EB" Foreground="White"
+                        Padding="25,8" FontWeight="SemiBold" IsDefault="True"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

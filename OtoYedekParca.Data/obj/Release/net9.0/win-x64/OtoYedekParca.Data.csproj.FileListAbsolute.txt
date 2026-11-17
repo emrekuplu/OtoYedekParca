@@ -1,0 +1,17 @@
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\bin\Release\net9.0\win-x64\OtoYedekParca.Data.deps.json
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\bin\Release\net9.0\win-x64\OtoYedekParca.Data.runtimeconfig.json
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\bin\Release\net9.0\win-x64\OtoYedekParca.Data.dll
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\bin\Release\net9.0\win-x64\OtoYedekParca.Data.pdb
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\bin\Release\net9.0\win-x64\OtoYedekParca.Core.dll
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\bin\Release\net9.0\win-x64\OtoYedekParca.Core.pdb
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.csproj.AssemblyReference.cache
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.AssemblyInfoInputs.cache
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.AssemblyInfo.cs
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.csproj.CoreCompileInputs.cache
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedek.03B2BD6F.Up2Date
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.dll
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\refint\OtoYedekParca.Data.dll
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.pdb
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\OtoYedekParca.Data.genruntimeconfig.cache
+C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\win-x64\ref\OtoYedekParca.Data.dll
