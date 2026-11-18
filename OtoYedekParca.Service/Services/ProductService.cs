@@ -123,6 +123,16 @@ public class ProductService : IProductService
         try
         {
             var yeniStok = urun.StokMiktari + adet;
+            var stokHareketi = new StokHareketi
+            {
+                UrunId = urun.Id,
+                HareketTipi = HareketTipi.Giris,
+                Adet = adet,
+                BirimSatisFiyati = urun.SatisFiyati,
+                IslemTarihi = DateTime.UtcNow
+            };
+
+            await context.StokHareketleri.AddAsync(stokHareketi);
             await unitOfWork.Products.UpdateStockAsync(urunId, yeniStok);
             return ServiceResult<int>.Success(yeniStok, "Stok başarıyla artırıldı.");
         }
@@ -180,6 +190,7 @@ public class ProductService : IProductService
     public async Task<ServiceResult> CreateProductAsync(UrunKayitDto dto)
     {
         using var scope = _scopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var urun = new Urun
@@ -214,6 +225,19 @@ public class ProductService : IProductService
         try
         {
             await unitOfWork.Products.AddAsync(urun);
+
+            if (dto.StokMiktari > 0)
+            {
+                await context.StokHareketleri.AddAsync(new StokHareketi
+                {
+                    Urun = urun,
+                    HareketTipi = HareketTipi.Giris,
+                    Adet = dto.StokMiktari,
+                    BirimSatisFiyati = dto.SatisFiyati,
+                    IslemTarihi = DateTime.UtcNow
+                });
+            }
+
             await unitOfWork.SaveChangesAsync();
             return ServiceResult.Success("Ürün başarıyla kaydedildi.");
         }
@@ -332,30 +356,21 @@ public class ProductService : IProductService
         return ServiceResult<IEnumerable<UrunKartDto>>.Success(dtos);
     }
 
-    public async Task<ServiceResult<IEnumerable<SatisRaporDto>>> GetSatisRaporuAsync(DateTime baslangic, DateTime bitis)
+    public async Task<ServiceResult<IEnumerable<SatisRaporDto>>> GetSatisRaporuAsync(DateTime baslangic, DateTime bitis, HareketTipi hareketTipi = HareketTipi.Satis)
     {
         try
         {
-            var localStart = baslangic.Kind == DateTimeKind.Utc ? baslangic.ToLocalTime() : baslangic;
-            var localEnd = bitis.Kind == DateTimeKind.Utc ? bitis.ToLocalTime() : bitis;
-
-            if (localStart.Date > localEnd.Date)
+            if (!TryGetUtcDateRange(baslangic, bitis, out var utcBaslangic, out var utcBitis))
             {
                 return ServiceResult<IEnumerable<SatisRaporDto>>.Error("Başlangıç tarihi bitiş tarihinden büyük olamaz.");
             }
-
-            var startOfDayLocal = new DateTime(localStart.Year, localStart.Month, localStart.Day, 0, 0, 0, DateTimeKind.Local);
-            var endOfDayLocal = new DateTime(localEnd.Year, localEnd.Month, localEnd.Day, 23, 59, 59, 999, DateTimeKind.Local).AddTicks(9999);
-
-            var utcBaslangic = startOfDayLocal.ToUniversalTime();
-            var utcBitis = endOfDayLocal.ToUniversalTime();
 
             using var scope = _scopeFactory.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
 
             var rapor = await context.StokHareketleri
                 .AsNoTracking()
-                .Where(sh => sh.HareketTipi == HareketTipi.Satis
+                .Where(sh => sh.HareketTipi == hareketTipi
                           && sh.IslemTarihi >= utcBaslangic
                           && sh.IslemTarihi <= utcBitis
                           && sh.Urun != null)
@@ -530,6 +545,78 @@ public class ProductService : IProductService
         {
             return ServiceResult<UrunKartDto>.Error("Geri alma işlemi sırasında ürün başka bir terminalden güncellendi, lütfen listeyi yenileyin.");
         }
+    }
+
+    public async Task<ServiceResult> CancelStockMovementAsync(int urunId, DateTime baslangicTarihi, DateTime bitisTarihi, HareketTipi hareketTipi)
+    {
+        if (hareketTipi != HareketTipi.Satis && hareketTipi != HareketTipi.Giris)
+            return ServiceResult.Error("Geçersiz işlem türü.");
+
+        if (!TryGetUtcDateRange(baslangicTarihi, bitisTarihi, out var utcBaslangic, out var utcBitis))
+            return ServiceResult.Error("Başlangıç tarihi bitiş tarihinden büyük olamaz.");
+
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
+            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+            context.ChangeTracker.Clear();
+            var urun = await unitOfWork.Products.GetByIdAsync(urunId);
+            if (urun == null)
+                return ServiceResult.Error("Ürün bulunamadı.");
+
+            if (hareketTipi == HareketTipi.Giris && urun.StokMiktari <= 0)
+                return ServiceResult.Error("Stok 0 olduğu için giriş iptal edilemez.");
+
+            var sonHareket = await context.StokHareketleri
+                .Where(sh => sh.UrunId == urunId
+                          && sh.HareketTipi == hareketTipi
+                          && sh.IslemTarihi >= utcBaslangic
+                          && sh.IslemTarihi <= utcBitis)
+                .OrderByDescending(sh => sh.IslemTarihi)
+                .ThenByDescending(sh => sh.Id)
+                .FirstOrDefaultAsync();
+
+            if (sonHareket == null)
+                return ServiceResult.Error("Seçilen tarih aralığında iptal edilebilecek bir hareket kaydı bulunamadı.");
+
+            if (sonHareket.Adet > 1)
+                sonHareket.Adet -= 1;
+            else
+                context.StokHareketleri.Remove(sonHareket);
+
+            var yeniStok = hareketTipi == HareketTipi.Satis
+                ? urun.StokMiktari + 1
+                : urun.StokMiktari - 1;
+
+            await unitOfWork.Products.UpdateStockAsync(urunId, yeniStok);
+            return ServiceResult.Success("İşlem başarıyla iptal edildi ve stok güncellendi.");
+        }
+        catch (Exception)
+        {
+            return ServiceResult.Error("İşlem iptal edilirken ürün başka bir terminalden güncellendi, lütfen raporu yenileyip tekrar deneyin.");
+        }
+    }
+
+    private static bool TryGetUtcDateRange(DateTime baslangic, DateTime bitis, out DateTime utcBaslangic, out DateTime utcBitis)
+    {
+        var localStart = baslangic.Kind == DateTimeKind.Utc ? baslangic.ToLocalTime() : baslangic;
+        var localEnd = bitis.Kind == DateTimeKind.Utc ? bitis.ToLocalTime() : bitis;
+
+        if (localStart.Date > localEnd.Date)
+        {
+            utcBaslangic = default;
+            utcBitis = default;
+            return false;
+        }
+
+        var startOfDayLocal = new DateTime(localStart.Year, localStart.Month, localStart.Day, 0, 0, 0, DateTimeKind.Local);
+        var endOfDayLocal = new DateTime(localEnd.Year, localEnd.Month, localEnd.Day, 23, 59, 59, 999, DateTimeKind.Local).AddTicks(9999);
+
+        utcBaslangic = startOfDayLocal.ToUniversalTime();
+        utcBitis = endOfDayLocal.ToUniversalTime();
+        return true;
     }
 
     private UrunKartDto MapToUrunKartDto(Urun u)

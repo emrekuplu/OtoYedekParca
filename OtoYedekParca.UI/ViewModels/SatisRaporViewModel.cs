@@ -7,6 +7,7 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OtoYedekParca.Core.DTOs;
+using OtoYedekParca.Core.Enums;
 using OtoYedekParca.Service.Interfaces;
 using OtoYedekParca.UI.Services;
 
@@ -14,6 +15,9 @@ namespace OtoYedekParca.UI.ViewModels;
 
 public partial class SatisRaporViewModel : ObservableObject, IDisposable
 {
+    public const string IslemTuruSatis = "Satışlar (Çıkış)";
+    public const string IslemTuruGiris = "Mal Girişleri (Ekleme)";
+
     private readonly IProductService _productService;
     private readonly INavigationService _navigationService;
     private readonly IDatabaseNotificationService _notificationService;
@@ -22,6 +26,18 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     private bool _isDisposed;
     private bool _isBulkDateUpdating;
     private bool _pendingRefresh;
+
+    public ObservableCollection<string> IslemTuruListesi { get; } = new()
+    {
+        IslemTuruSatis,
+        IslemTuruGiris
+    };
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGirisModu))]
+    [NotifyPropertyChangedFor(nameof(OzetMetni))]
+    [NotifyPropertyChangedFor(nameof(BosListeMesaji))]
+    private string _seciliIslemTuru = IslemTuruSatis;
 
     [ObservableProperty]
     private bool _isTarihAraligiModu;
@@ -38,6 +54,7 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ToplamKalemSayisi))]
     [NotifyPropertyChangedFor(nameof(ToplamSatilanUrunAdedi))]
+    [NotifyPropertyChangedFor(nameof(OzetMetni))]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private ObservableCollection<SatisRaporDto> _raporListesi = new();
 
@@ -48,8 +65,15 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _aktifHizliFiltre = "Bugun";
 
+    public bool IsGirisModu => SeciliIslemTuru == IslemTuruGiris;
     public int ToplamKalemSayisi => RaporListesi.Count;
     public int ToplamSatilanUrunAdedi => RaporListesi.Sum(x => x.ToplamSatilanAdet);
+    public string OzetMetni => IsGirisModu
+        ? $"Toplam {ToplamKalemSayisi} farklı kalem üründen {ToplamSatilanUrunAdedi} adet giriş yapıldı."
+        : $"Toplam {ToplamKalemSayisi} farklı kalem üründen {ToplamSatilanUrunAdedi} adet çıkış yapıldı.";
+    public string BosListeMesaji => IsGirisModu
+        ? "Seçili tarihte henüz giriş kaydı bulunmuyor."
+        : "Seçili tarihte henüz satış kaydı bulunmuyor.";
     public bool IsEmpty => !IsBusy && RaporListesi.Count == 0;
 
     public SatisRaporViewModel(
@@ -99,6 +123,12 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     partial void OnAramaMetniChanged(string value)
     {
         ApplyFilter();
+    }
+
+    partial void OnSeciliIslemTuruChanged(string value)
+    {
+        if (_isDisposed) return;
+        _ = RaporGetirAsync();
     }
 
     partial void OnBaslangicTarihiChanged(DateTime value)
@@ -219,6 +249,33 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
         _navigationService.NavigateTo<MarkalarViewModel>();
     }
 
+    [RelayCommand]
+    private async Task IslemIptalEtAsync(SatisRaporDto? item)
+    {
+        if (item == null || IsBusy) return;
+
+        var islemAdi = IsGirisModu ? "Giriş" : "Satış";
+        var confirm = MessageBox.Show(
+            $"{item.ParcaAdi} için 1 adet {islemAdi} işlemini iptal edip stoğu güncellemek istiyor musunuz?",
+            "İşlem İptal Onayı",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        var hareketTipi = IsGirisModu ? HareketTipi.Giris : HareketTipi.Satis;
+        var result = await _productService.CancelStockMovementAsync(item.UrunId, BaslangicTarihi, BitisTarihi, hareketTipi);
+
+        if (result.IsSuccess)
+        {
+            await RaporGetirAsync();
+        }
+        else
+        {
+            MessageBox.Show(result.Message, "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void UpdateAktifHizliFiltreByDates()
     {
         var bugun = DateTime.Today;
@@ -247,7 +304,8 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
         IsBusy = true;
         try
         {
-            var result = await _productService.GetSatisRaporuAsync(BaslangicTarihi, BitisTarihi);
+            var hareketTipi = IsGirisModu ? HareketTipi.Giris : HareketTipi.Satis;
+            var result = await _productService.GetSatisRaporuAsync(BaslangicTarihi, BitisTarihi, hareketTipi);
             if (_isDisposed) return;
 
             if (result.IsSuccess && result.Data != null)

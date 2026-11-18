@@ -246,70 +246,90 @@
                     </Button>
                 </StackPanel>
 
-                <!-- Tarih Seçimi, Tarih Aralığı Anahtarı & Raporu Getir -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Tarih:" FontSize="12" FontWeight="SemiBold" Foreground="#475569"
-                               VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <DatePicker SelectedDate="{Binding BaslangicTarihi, Mode=TwoWay}"/>
-
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
-                                Visibility="{Binding IsTarihAraligiModu, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <TextBlock Text="—" FontSize="13" FontWeight="Bold" Foreground="#94A3B8"
-                                   VerticalAlignment="Center" Margin="8,0"/>
-                        <DatePicker SelectedDate="{Binding BitisTarihi, Mode=TwoWay}"/>
+                <!-- Tarih Seçimi, İşlem Türü, Tarih Aralığı Anahtarı & Raporu Getir -->
+                <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,14,2">
+                        <TextBlock Text="İşlem Türü:" FontSize="12" FontWeight="SemiBold" Foreground="#475569"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox ItemsSource="{Binding IslemTuruListesi}"
+                                  SelectedItem="{Binding SeciliIslemTuru, Mode=TwoWay}"
+                                  Width="168" Height="36"
+                                  Padding="10,0" VerticalContentAlignment="Center"
+                                  FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A"
+                                  Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1"
+                                  Cursor="Hand">
+                            <ComboBox.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="6"/>
+                                </Style>
+                            </ComboBox.Resources>
+                        </ComboBox>
                     </StackPanel>
 
-                    <ToggleButton IsChecked="{Binding IsTarihAraligiModu, Mode=TwoWay}"
-                                  Height="36" Padding="12,0" Margin="12,0,12,0" Cursor="Hand"
-                                  ToolTip="İki tarih arası raporlamak için açın">
-                        <ToggleButton.Style>
-                            <Style TargetType="ToggleButton">
-                                <Setter Property="Background" Value="#F8FAFC"/>
-                                <Setter Property="Foreground" Value="#475569"/>
-                                <Setter Property="BorderBrush" Value="#CBD5E1"/>
-                                <Setter Property="BorderThickness" Value="1"/>
-                                <Setter Property="FontSize" Value="12"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ToggleButton">
-                                            <Border x:Name="border"
-                                                    Background="{TemplateBinding Background}"
-                                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                                    CornerRadius="6"
-                                                    Padding="{TemplateBinding Padding}">
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE787;"
-                                                               FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                    <TextBlock Text="Tarih Aralığı" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="border" Property="Background" Value="#F1F5F9"/>
-                                                </Trigger>
-                                                <Trigger Property="IsChecked" Value="True">
-                                                    <Setter TargetName="border" Property="Background" Value="#EFF6FF"/>
-                                                    <Setter TargetName="border" Property="BorderBrush" Value="#3B82F6"/>
-                                                    <Setter Property="Foreground" Value="#1D4ED8"/>
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ToggleButton.Style>
-                    </ToggleButton>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
+                        <TextBlock Text="Tarih:" FontSize="12" FontWeight="SemiBold" Foreground="#475569"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <DatePicker SelectedDate="{Binding BaslangicTarihi, Mode=TwoWay}" Width="130"/>
 
-                    <Button Height="36" Padding="16,0" Command="{Binding RaporGetirCommand}" Style="{StaticResource BtnPrimary}">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9F9;"
-                                       FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Text="Raporu Getir" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="{Binding IsTarihAraligiModu, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="—" FontSize="13" FontWeight="Bold" Foreground="#94A3B8"
+                                       VerticalAlignment="Center" Margin="6,0"/>
+                            <DatePicker SelectedDate="{Binding BitisTarihi, Mode=TwoWay}" Width="130"/>
                         </StackPanel>
-                    </Button>
-                </StackPanel>
+
+                        <ToggleButton IsChecked="{Binding IsTarihAraligiModu, Mode=TwoWay}"
+                                      Height="36" Padding="12,0" Margin="10,0,10,0" Cursor="Hand"
+                                      ToolTip="İki tarih arası raporlamak için açın">
+                            <ToggleButton.Style>
+                                <Style TargetType="ToggleButton">
+                                    <Setter Property="Background" Value="#F8FAFC"/>
+                                    <Setter Property="Foreground" Value="#475569"/>
+                                    <Setter Property="BorderBrush" Value="#CBD5E1"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border x:Name="border"
+                                                        Background="{TemplateBinding Background}"
+                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                        CornerRadius="6"
+                                                        Padding="{TemplateBinding Padding}">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE787;"
+                                                                   FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="Tarih Aralığı" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#F1F5F9"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#EFF6FF"/>
+                                                        <Setter TargetName="border" Property="BorderBrush" Value="#3B82F6"/>
+                                                        <Setter Property="Foreground" Value="#1D4ED8"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ToggleButton.Style>
+                        </ToggleButton>
+
+                        <Button Height="36" Padding="14,0" Command="{Binding RaporGetirCommand}" Style="{StaticResource BtnPrimary}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9F9;"
+                                           FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="Raporu Getir" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </WrapPanel>
             </Grid>
         </Border>
 
@@ -479,8 +499,8 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 4. Toplam Satılan Adet -->
-                            <DataGridTemplateColumn Header="Toplam Satılan Adet" Width="180">
+                            <!-- 4. Toplam Adet -->
+                            <DataGridTemplateColumn Header="Toplam Adet" Width="180">
                                 <DataGridTemplateColumn.HeaderStyle>
                                     <Style TargetType="DataGridColumnHeader">
                                         <Setter Property="Background" Value="#F1F5F9"/>
@@ -496,12 +516,94 @@
                                 </DataGridTemplateColumn.HeaderStyle>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Background="#DCFCE7" BorderBrush="#BBF7D0" BorderThickness="1"
-                                                CornerRadius="8" Padding="12,4"
+                                        <Border CornerRadius="8" Padding="12,4" BorderThickness="1"
                                                 HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#DCFCE7"/>
+                                                    <Setter Property="BorderBrush" Value="#BBF7D0"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DataContext.IsGirisModu, RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="True">
+                                                            <Setter Property="Background" Value="#DBEAFE"/>
+                                                            <Setter Property="BorderBrush" Value="#BFDBFE"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
                                             <TextBlock Text="{Binding ToplamSatilanAdet, StringFormat='{}{0} Adet'}"
-                                                       FontSize="13.5" FontWeight="Bold" Foreground="#15803D"/>
+                                                       FontSize="13.5" FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#15803D"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding DataContext.IsGirisModu, RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="True">
+                                                                <Setter Property="Foreground" Value="#1D4ED8"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 5. İşlem -->
+                            <DataGridTemplateColumn Header="İşlem" Width="115">
+                                <DataGridTemplateColumn.HeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#F1F5F9"/>
+                                        <Setter Property="Foreground" Value="#475569"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="FontSize" Value="12"/>
+                                        <Setter Property="Height" Value="40"/>
+                                        <Setter Property="Padding" Value="14,0"/>
+                                        <Setter Property="BorderBrush" Value="#CBD5E1"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTemplateColumn.HeaderStyle>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="İptal (-1)"
+                                                Command="{Binding DataContext.IslemIptalEtCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Height="28" Padding="10,0"
+                                                FontSize="11.5" FontWeight="SemiBold"
+                                                Cursor="Hand" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                ToolTip="Bu üründeki son 1 adetlik işlemi iptal et">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Background" Value="#FEF2F2"/>
+                                                    <Setter Property="Foreground" Value="#DC2626"/>
+                                                    <Setter Property="BorderBrush" Value="#FECACA"/>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="btnBorder"
+                                                                        Background="{TemplateBinding Background}"
+                                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                                        CornerRadius="6"
+                                                                        Padding="{TemplateBinding Padding}">
+                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="btnBorder" Property="Background" Value="#FEE2E2"/>
+                                                                        <Setter TargetName="btnBorder" Property="BorderBrush" Value="#FCA5A5"/>
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsPressed" Value="True">
+                                                                        <Setter TargetName="btnBorder" Property="Background" Value="#FECACA"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -513,7 +615,7 @@
                                 Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9F9;"
                                    FontSize="34" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,0,0,10"/>
-                        <TextBlock Text="Seçili tarihte henüz satış kaydı bulunmuyor."
+                        <TextBlock Text="{Binding BosListeMesaji}"
                                    FontSize="14.5" FontWeight="Medium" Foreground="#94A3B8" HorizontalAlignment="Center"/>
                     </StackPanel>
 
@@ -523,7 +625,7 @@
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <ProgressBar IsIndeterminate="True" Width="180" Height="4" Margin="0,0,0,10"
                                          Foreground="#2563EB" Background="#E2E8F0" BorderThickness="0"/>
-                            <TextBlock Text="Satış raporu hazırlanıyor..." FontSize="13" FontWeight="SemiBold" Foreground="#475569"/>
+                            <TextBlock Text="Rapor hazırlanıyor..." FontSize="13" FontWeight="SemiBold" Foreground="#475569"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -535,13 +637,8 @@
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;"
                                        FontSize="13" Foreground="#2563EB" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock FontSize="13" Foreground="#475569" VerticalAlignment="Center">
-                                <Run Text="Toplam "/>
-                                <Run Text="{Binding ToplamKalemSayisi, Mode=OneWay}" FontWeight="Bold" Foreground="#0F172A"/>
-                                <Run Text=" farklı kalem üründen "/>
-                                <Run Text="{Binding ToplamSatilanUrunAdedi, Mode=OneWay}" FontWeight="Bold" Foreground="#059669"/>
-                                <Run Text=" adet çıkış yapıldı."/>
-                            </TextBlock>
+                            <TextBlock Text="{Binding OzetMetni}"
+                                       FontSize="13" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
