@@ -123,7 +123,7 @@ public class ProductRepository : IProductRepository
 
     public async Task<IEnumerable<Urun>> GetUpdatedProductsAsync(DateTime since)
     {
-        var utcSince = since.ToUniversalTime();
+        var utcSince = since.ToUniversalTime().AddMinutes(-2);
         
         return await _context.Urunler
             .AsNoTracking()

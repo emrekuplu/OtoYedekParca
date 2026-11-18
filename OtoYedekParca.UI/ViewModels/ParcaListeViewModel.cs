@@ -82,6 +82,8 @@ public partial class ParcaListeViewModel : ObservableObject, INavigationCleanup
     private int? _sonSatilanUrunId;
     private bool _isUndoing;
     private System.Threading.CancellationTokenSource? _satisBildirimCts;
+    private readonly Queue<string> _barkodKuyrugu = new();
+    private bool _isProcessingBarkodQueue;
 
     [ObservableProperty]
     private Kategori? _seciliAnaKategori;
@@ -194,34 +196,7 @@ public partial class ParcaListeViewModel : ObservableObject, INavigationCleanup
             using (var scope = _scopeFactory.CreateScope())
             {
                 var scopedProductService = scope.ServiceProvider.GetRequiredService<IProductService>();
-                var updatedIds = await PerformDeltaSyncAsync(scopedProductService);
-
-                if (changedId.HasValue
-                    && updatedIds != null
-                    && !updatedIds.Contains(changedId.Value)
-                    && _allUrunler.Any(u => u.Id == changedId.Value))
-                {
-                    var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
-                    var exists = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AnyAsync(
-                        Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(context.Urunler),
-                        u => u.Id == changedId.Value);
-
-                    if (!exists && Application.Current?.Dispatcher != null)
-                    {
-                        await Application.Current.Dispatcher.InvokeAsync(() =>
-                        {
-                            if (_isDisposed) return;
-
-                            var uiItem = Urunler.FirstOrDefault(u => u.Id == changedId.Value);
-                            if (uiItem != null) Urunler.Remove(uiItem);
-
-                            var allUrunlerList = _allUrunler.ToList();
-                            var allItem = allUrunlerList.FirstOrDefault(u => u.Id == changedId.Value);
-                            if (allItem != null) allUrunlerList.Remove(allItem);
-                            _allUrunler = allUrunlerList;
-                        });
-                    }
-                }
+                await PerformDeltaSyncAsync(scopedProductService, changedId);
             }
         }
         catch
@@ -230,36 +205,96 @@ public partial class ParcaListeViewModel : ObservableObject, INavigationCleanup
         }
     }
 
-    private async Task<HashSet<int>?> PerformDeltaSyncAsync(IProductService? scopedProductService = null)
+    private async Task<HashSet<int>?> PerformDeltaSyncAsync(IProductService? scopedProductService = null, int? changedId = null)
     {
         if (_isDisposed || IsBusy) return null;
 
         if (scopedProductService != null)
         {
-            return await ExecuteDeltaSyncInternalAsync(scopedProductService);
+            return await ExecuteDeltaSyncInternalAsync(scopedProductService, changedId);
         }
 
         using var scope = _scopeFactory.CreateScope();
         var scopedService = scope.ServiceProvider.GetRequiredService<IProductService>();
-        return await ExecuteDeltaSyncInternalAsync(scopedService);
+        return await ExecuteDeltaSyncInternalAsync(scopedService, changedId);
     }
 
-    private async Task<HashSet<int>?> ExecuteDeltaSyncInternalAsync(IProductService scopedProductService)
+    private async Task<HashSet<int>?> ExecuteDeltaSyncInternalAsync(IProductService scopedProductService, int? changedId = null)
     {
         if (_isDisposed) return null;
 
-        var result = await scopedProductService.GetUpdatedProductsAsync(_sonKontrolTarihi);
+        var syncBaslangic = DateTime.UtcNow;
+        var guvenliTarih = _sonKontrolTarihi.AddMinutes(-2);
+        var result = await scopedProductService.GetUpdatedProductsAsync(guvenliTarih);
         if (_isDisposed) return null;
 
-        if (!result.IsSuccess || result.Data == null)
-            return null;
-
-        var updatedList = result.Data as IList<UrunKartDto> ?? result.Data.ToList();
+        var updatedList = (result.IsSuccess && result.Data != null)
+            ? result.Data.ToList()
+            : new List<UrunKartDto>();
         var updatedIds = updatedList.Select(u => u.Id).ToHashSet();
+
+        if (changedId.HasValue)
+        {
+            var byIdResult = await scopedProductService.GetProductByIdAsync(changedId.Value);
+            if (_isDisposed) return null;
+
+            if (byIdResult.IsSuccess && byIdResult.Data != null)
+            {
+                var detay = byIdResult.Data;
+                var existingItem = _allUrunler.FirstOrDefault(u => u.Id == detay.Id);
+                var kategoriAd = detay.KategoriId.HasValue
+                    ? _tumKategorilerDb.FirstOrDefault(k => k.Id == detay.KategoriId.Value)?.Ad ?? existingItem?.KategoriAd
+                    : null;
+
+                var mappedDto = new UrunKartDto
+                {
+                    Id = detay.Id,
+                    ParcaAdi = detay.ParcaAdi,
+                    UreticiFirma = detay.UreticiFirma,
+                    RafKodu = detay.RafKodu,
+                    Barkod = detay.Barkod,
+                    StokMiktari = detay.StokMiktari,
+                    SatisFiyati = detay.SatisFiyati,
+                    KritikStok = detay.KritikStok,
+                    KategoriId = detay.KategoriId,
+                    KategoriAd = kategoriAd,
+                    UyumluMarkaIdleri = detay.UyumluMarkaIdleri ?? new List<int>(),
+                    UyumluMarkaAdlari = existingItem?.UyumluMarkaAdlari ?? new List<string>(),
+                    AlternatifKodListesi = detay.AlternatifKodlar?.Select(a => $"{a.KodTipi}: {a.Kod}").ToList() ?? new List<string>(),
+                    OEMKodlari = detay.AlternatifKodlar?.Select(a => a.Kod).ToList() ?? new List<string>()
+                };
+
+                var existingIdx = updatedList.FindIndex(u => u.Id == detay.Id);
+                if (existingIdx >= 0)
+                {
+                    updatedList[existingIdx] = mappedDto;
+                }
+                else
+                {
+                    updatedList.Add(mappedDto);
+                    updatedIds.Add(detay.Id);
+                }
+            }
+            else if (_allUrunler.Any(u => u.Id == changedId.Value) && Application.Current?.Dispatcher != null)
+            {
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    if (_isDisposed) return;
+
+                    var uiItem = Urunler.FirstOrDefault(u => u.Id == changedId.Value);
+                    if (uiItem != null) Urunler.Remove(uiItem);
+
+                    var allUrunlerList = _allUrunler.ToList();
+                    var allItem = allUrunlerList.FirstOrDefault(u => u.Id == changedId.Value);
+                    if (allItem != null) allUrunlerList.Remove(allItem);
+                    _allUrunler = allUrunlerList;
+                });
+            }
+        }
 
         if (updatedList.Count > 0)
         {
-            _sonKontrolTarihi = DateTime.UtcNow;
+            _sonKontrolTarihi = syncBaslangic;
 
             void ApplyDeltaOnUi()
             {
@@ -782,14 +817,34 @@ public partial class ParcaListeViewModel : ObservableObject, INavigationCleanup
     [RelayCommand]
     private void BarkodTemizle() => BarkodGiris = string.Empty;
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = true)]
     public async Task BarkodOkutAsync()
     {
-        var barkod = BarkodGiris?.Trim();
-        if (string.IsNullOrWhiteSpace(barkod)) return;
+        var girilen = BarkodGiris?.Trim();
+        if (!string.IsNullOrWhiteSpace(girilen))
+        {
+            BarkodGiris = string.Empty;
+            _barkodKuyrugu.Enqueue(girilen);
+        }
 
-        BarkodGiris = string.Empty;
+        if (_isProcessingBarkodQueue) return;
 
+        _isProcessingBarkodQueue = true;
+        try
+        {
+            while (_barkodKuyrugu.TryDequeue(out var barkod) && !_isDisposed)
+            {
+                await ProcessSingleBarkodAsync(barkod);
+            }
+        }
+        finally
+        {
+            _isProcessingBarkodQueue = false;
+        }
+    }
+
+    private async Task ProcessSingleBarkodAsync(string barkod)
+    {
         try
         {
             if (!IsHizliSatisModu)
@@ -967,6 +1022,7 @@ public partial class ParcaListeViewModel : ObservableObject, INavigationCleanup
         _satisBildirimCts?.Dispose();
         _satisBildirimCts = null;
 
+        _barkodKuyrugu.Clear();
         Urunler.Clear();
         _allUrunler = Array.Empty<UrunKartDto>();
         SelectedUrun = null;

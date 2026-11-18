@@ -134,18 +134,21 @@ public partial class ParcaListeView : UserControl
                     vm.BarkodGiris = TxtBarkodOkut.Text;
                 }
 
-                if (vm.BarkodOkutCommand.CanExecute(null))
-                {
-                    await vm.BarkodOkutCommand.ExecuteAsync(null);
-                }
+                await vm.BarkodOkutCommand.ExecuteAsync(null);
             }
 
             await Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
             {
                 if (IsLoaded)
                 {
-                    TxtBarkodOkut.Focus();
-                    TxtBarkodOkut.SelectAll();
+                    if (!TxtBarkodOkut.IsFocused)
+                    {
+                        TxtBarkodOkut.Focus();
+                    }
+                    if (string.IsNullOrEmpty(TxtBarkodOkut.Text))
+                    {
+                        TxtBarkodOkut.SelectAll();
+                    }
                 }
             }));
         }

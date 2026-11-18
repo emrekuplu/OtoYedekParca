@@ -260,7 +260,6 @@ public class ProductService : IProductService
         urun.UreticiFirma = dto.UreticiFirma;
         urun.RafKodu = dto.RafKodu;
         urun.Barkod = dto.Barkod;
-        urun.StokMiktari = dto.StokMiktari;
         urun.AlisFiyati = dto.AlisFiyati;
         urun.SatisFiyati = dto.SatisFiyati;
         urun.KritikStok = dto.KritikStok;

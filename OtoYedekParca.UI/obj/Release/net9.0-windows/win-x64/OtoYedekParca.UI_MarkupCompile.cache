@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.UI\obj\Release\net9.0-windows\win-x64\
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\obj\Release\net9.0-windows\win-x64\
 OtoYedekParca.UI
 none
 false
-TRACE;RELEASE;NET;NET9_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WİNDOWS7_0_OR_GREATER
-C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.UI\App.xaml
-5-1216339161
+TRACE;RELEASE;NET;NET9_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WİNDOWS7_0_OR_GREATER
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.UI\App.xaml
+6-187091656
 
-141583952558
-2241656279209
-MainWindow.xaml;Views\MarkalarView.xaml;Views\ParcaListeView.xaml;Views\YeniMarkaWindow.xaml;Views\YeniParcaWindow.xaml;
+171936544044
+224-1158597084
+MainWindow.xaml;Views\MarkalarView.xaml;Views\ParcaListeView.xaml;Views\SatisRaporView.xaml;Views\YeniMarkaWindow.xaml;Views\YeniParcaWindow.xaml;
 
 False
 

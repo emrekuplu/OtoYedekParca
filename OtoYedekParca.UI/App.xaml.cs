@@ -77,59 +77,86 @@ public partial class App : Application
                     using (var scope = ServiceProvider.CreateScope())
                     {
                         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                        await context.Database.MigrateAsync();
 
-                        // PostgreSQL Trigger ve Fonksiyonlarının Kesin Varlığını Sağla (Urunler ve Markalar - Lock-safe)
-                        var sql = @"
-                            CREATE OR REPLACE FUNCTION notify_urun_degisiklik()
-                            RETURNS trigger AS $$
-                            BEGIN
-                                PERFORM pg_notify('parca_degisim_kanali', COALESCE(NEW.""Id"", OLD.""Id"")::text);
-                                RETURN NEW;
-                            END;
-                            $$ LANGUAGE plpgsql;
+                        try
+                        {
+                            await context.Database.OpenConnectionAsync();
+                        }
+                        catch
+                        {
+                            // İlk kurulumda veritabanı henüz oluşturulmamışsa MigrateAsync ile oluşturup bağlantıyı aç
+                            await context.Database.MigrateAsync();
+                            await context.Database.OpenConnectionAsync();
+                        }
 
-                            CREATE OR REPLACE FUNCTION notify_marka_degisiklik()
-                            RETURNS trigger AS $$
-                            BEGIN
-                                PERFORM pg_notify('parca_degisim_kanali', 'marka');
-                                RETURN NULL;
-                            END;
-                            $$ LANGUAGE plpgsql;
+                        try
+                        {
+                            await context.Database.ExecuteSqlRawAsync("SELECT pg_advisory_lock(84729103);");
+                            try
+                            {
+                                await context.Database.MigrateAsync();
 
-                            DO $$
-                            BEGIN
-                                IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_urun_degisiklik') THEN
-                                    CREATE TRIGGER trg_urun_degisiklik
-                                    AFTER INSERT OR UPDATE OR DELETE ON ""Urunler""
-                                    FOR EACH ROW EXECUTE FUNCTION notify_urun_degisiklik();
-                                END IF;
+                                // PostgreSQL Trigger ve Fonksiyonlarının Kesin Varlığını Sağla (Urunler ve Markalar - Lock-safe)
+                                var sql = @"
+                                    CREATE OR REPLACE FUNCTION notify_urun_degisiklik()
+                                    RETURNS trigger AS $$
+                                    BEGIN
+                                        PERFORM pg_notify('parca_degisim_kanali', COALESCE(NEW.""Id"", OLD.""Id"")::text);
+                                        RETURN NEW;
+                                    END;
+                                    $$ LANGUAGE plpgsql;
 
-                                IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_marka_degisiklik') THEN
-                                    CREATE TRIGGER trg_marka_degisiklik
-                                    AFTER INSERT OR UPDATE OR DELETE ON ""Markalar""
-                                    FOR EACH STATEMENT EXECUTE FUNCTION notify_marka_degisiklik();
-                                END IF;
-                            END $$;
+                                    CREATE OR REPLACE FUNCTION notify_marka_degisiklik()
+                                    RETURNS trigger AS $$
+                                    BEGIN
+                                        PERFORM pg_notify('parca_degisim_kanali', 'marka');
+                                        RETURN NULL;
+                                    END;
+                                    $$ LANGUAGE plpgsql;
 
-                            CREATE INDEX IF NOT EXISTS ""IX_StokHareketleri_IslemTarihi_HareketTipi""
-                            ON ""StokHareketleri"" (""IslemTarihi"", ""HareketTipi"");
+                                    DO $$
+                                    BEGIN
+                                        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_urun_degisiklik') THEN
+                                            CREATE TRIGGER trg_urun_degisiklik
+                                            AFTER INSERT OR UPDATE OR DELETE ON ""Urunler""
+                                            FOR EACH ROW EXECUTE FUNCTION notify_urun_degisiklik();
+                                        END IF;
 
-                            CREATE INDEX IF NOT EXISTS ""IX_StokHareketleri_UrunId_HareketTipi_IslemTarihi""
-                            ON ""StokHareketleri"" (""UrunId"", ""HareketTipi"", ""IslemTarihi"");
-                        ";
-                        await context.Database.ExecuteSqlRawAsync(sql);
+                                        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_marka_degisiklik') THEN
+                                            CREATE TRIGGER trg_marka_degisiklik
+                                            AFTER INSERT OR UPDATE OR DELETE ON ""Markalar""
+                                            FOR EACH STATEMENT EXECUTE FUNCTION notify_marka_degisiklik();
+                                        END IF;
+                                    END $$;
 
-                        // Eksik varsayılan binek araç markalarını tamamla (özel markalara dokunmaz)
-                        var seeder = scope.ServiceProvider.GetRequiredService<ITestDataSeeder>();
-                        await seeder.SyncBrandsAsync();
+                                    CREATE INDEX IF NOT EXISTS ""IX_StokHareketleri_IslemTarihi_HareketTipi""
+                                    ON ""StokHareketleri"" (""IslemTarihi"", ""HareketTipi"");
 
-                        // Canlı yayın (production) için örnek veri üretimi kapatıldı
-                        // await DatabaseSeeder.SeedAsync(context);
+                                    CREATE INDEX IF NOT EXISTS ""IX_StokHareketleri_UrunId_HareketTipi_IslemTarihi""
+                                    ON ""StokHareketleri"" (""UrunId"", ""HareketTipi"", ""IslemTarihi"");
+                                ";
+                                await context.Database.ExecuteSqlRawAsync(sql);
 
-                        // Dummy data seeder kapatıldı (Üretim sürümü için temiz veritabanı)
-                        // await seeder.ClearDummyProductsAsync();
-                        // await seeder.SeedDummyProductsAsync(10000);
+                                // Eksik varsayılan binek araç markalarını tamamla (özel markalara dokunmaz)
+                                var seeder = scope.ServiceProvider.GetRequiredService<ITestDataSeeder>();
+                                await seeder.SyncBrandsAsync();
+
+                                // Canlı yayın (production) için örnek veri üretimi kapatıldı
+                                // await DatabaseSeeder.SeedAsync(context);
+
+                                // Dummy data seeder kapatıldı (Üretim sürümü için temiz veritabanı)
+                                // await seeder.ClearDummyProductsAsync();
+                                // await seeder.SeedDummyProductsAsync(10000);
+                            }
+                            finally
+                            {
+                                await context.Database.ExecuteSqlRawAsync("SELECT pg_advisory_unlock(84729103);");
+                            }
+                        }
+                        finally
+                        {
+                            await context.Database.CloseConnectionAsync();
+                        }
                     }
 
                     // İşlemler bitince önbelleği sıfırlayarak UI'da Markaları taze yükle

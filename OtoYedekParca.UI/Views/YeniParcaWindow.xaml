@@ -266,8 +266,21 @@
                             <!-- Mevcut Stok -->
                             <StackPanel Margin="0,0,0,0">
                                 <TextBlock Text="Mevcut Stok Adedi" FontSize="13" FontWeight="Bold" Foreground="#1E293B" Margin="0,0,0,6"/>
-                                <TextBox Text="{Binding StokMiktari, UpdateSourceTrigger=PropertyChanged}" 
-                                         Height="42" FontSize="14" FontWeight="SemiBold"/>
+                                <TextBox Text="{Binding StokMiktari, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsEditMode}"
+                                         Height="42" FontSize="14" FontWeight="SemiBold">
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                                    <Setter Property="Background" Value="#F1F5F9"/>
+                                                    <Setter Property="Foreground" Value="#64748B"/>
+                                                    <Setter Property="ToolTip" Value="Düzenleme modunda stok alanı salt okunurdur. Stok değişiklikleri ana listedeki (+/-) butonları veya barkod ile yapılır."/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
                             </StackPanel>
                         </StackPanel>
                     </Border>
