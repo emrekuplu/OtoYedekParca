@@ -344,6 +344,124 @@ public class ProductService : IProductService
         }
     }
 
+    public async Task<ServiceResult<BarkodIslemSonucDto>> ProcessBarcodeScanAsync(string barcode, bool isDirectSale)
+    {
+        if (string.IsNullOrWhiteSpace(barcode))
+            return ServiceResult<BarkodIslemSonucDto>.Error("Barkod boş olamaz.");
+
+        var trimmed = barcode.Trim();
+        var lower = trimmed.ToLower();
+        var clean = trimmed.Replace(" ", "").Replace("-", "").ToLower();
+
+        using var scope = _scopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
+
+        // 1. Önce ürünün ana Barkod alanında ara
+        var eslesenler = await context.Urunler
+            .AsNoTracking()
+            .Include(u => u.AlternatifKodlar)
+            .Include(u => u.UyumluMarkalar)
+            .Include(u => u.Kategori)
+            .Where(u => u.Barkod != null &&
+                        (u.Barkod.ToLower() == lower ||
+                         u.Barkod.Replace(" ", "").Replace("-", "").ToLower() == clean))
+            .ToListAsync();
+
+        // 2. Bulunamazsa alternatif kodlar (ParcaBarkodKodlari) içinde ara
+        if (eslesenler.Count == 0)
+        {
+            eslesenler = await context.Urunler
+                .AsNoTracking()
+                .Include(u => u.AlternatifKodlar)
+                .Include(u => u.UyumluMarkalar)
+                .Include(u => u.Kategori)
+                .Where(u => u.AlternatifKodlar.Any(a => a.Kod != null &&
+                            (a.Kod.ToLower() == lower ||
+                             a.Kod.Replace(" ", "").Replace("-", "").ToLower() == clean)))
+                .ToListAsync();
+        }
+
+        if (eslesenler.Count == 0)
+            return ServiceResult<BarkodIslemSonucDto>.Error($"Barkod bulunamadı: {trimmed}");
+
+        if (eslesenler.Count > 1)
+        {
+            var dtos = eslesenler.Select(MapToUrunKartDto).ToList();
+            return ServiceResult<BarkodIslemSonucDto>.Success(new BarkodIslemSonucDto
+            {
+                TekilUrunSatildi = false,
+                CokluEslesme = true,
+                EslesenUrunler = dtos
+            }, $"'{trimmed}' koduna ait {dtos.Count} farklı ürün bulundu. Lütfen listeden seçin.");
+        }
+
+        var urun = eslesenler[0];
+        if (isDirectSale)
+        {
+            var decreaseResult = await DecreaseStockAsync(urun.Id, 1);
+            if (!decreaseResult.IsSuccess)
+                return ServiceResult<BarkodIslemSonucDto>.Error($"{urun.ParcaAdi}: {decreaseResult.Message}");
+
+            urun.StokMiktari -= 1;
+            var dto = MapToUrunKartDto(urun);
+            return ServiceResult<BarkodIslemSonucDto>.Success(new BarkodIslemSonucDto
+            {
+                TekilUrunSatildi = true,
+                CokluEslesme = false,
+                IslemGorenUrun = dto,
+                EslesenUrunler = new List<UrunKartDto> { dto }
+            }, $"✓ {dto.ParcaAdi} - 1 Adet Satıldı (Kalan Stok: {dto.StokMiktari})");
+        }
+        else
+        {
+            var dto = MapToUrunKartDto(urun);
+            return ServiceResult<BarkodIslemSonucDto>.Success(new BarkodIslemSonucDto
+            {
+                TekilUrunSatildi = false,
+                CokluEslesme = false,
+                IslemGorenUrun = dto,
+                EslesenUrunler = new List<UrunKartDto> { dto }
+            }, "Ürün bulundu.");
+        }
+    }
+
+    public async Task<ServiceResult<UrunKartDto>> UndoLastBarcodeSaleAsync(int urunId)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+        var urun = await unitOfWork.Products.GetByIdAsync(urunId);
+        if (urun == null)
+            return ServiceResult<UrunKartDto>.Error("Ürün bulunamadı.");
+
+        var sinir = DateTime.UtcNow.AddMinutes(-2);
+        var sonHareket = await context.StokHareketleri
+            .Where(sh => sh.UrunId == urunId && sh.HareketTipi == HareketTipi.Satis && sh.IslemTarihi >= sinir)
+            .OrderByDescending(sh => sh.IslemTarihi)
+            .ThenByDescending(sh => sh.Id)
+            .FirstOrDefaultAsync();
+
+        if (sonHareket == null)
+            return ServiceResult<UrunKartDto>.Error("Bu ürüne ait son 2 dakika içinde geri alınabilecek bir satış kaydı bulunamadı.");
+
+        try
+        {
+            if (sonHareket.Adet > 1)
+                sonHareket.Adet -= 1;
+            else
+                context.StokHareketleri.Remove(sonHareket);
+
+            await unitOfWork.Products.UpdateStockAsync(urunId, urun.StokMiktari + 1);
+            var dto = MapToUrunKartDto(urun);
+            return ServiceResult<UrunKartDto>.Success(dto, $"↩ {dto.ParcaAdi} satışı geri alındı (Yeni Stok: {dto.StokMiktari})");
+        }
+        catch (Exception)
+        {
+            return ServiceResult<UrunKartDto>.Error("Geri alma işlemi sırasında ürün başka bir terminalden güncellendi, lütfen listeyi yenileyin.");
+        }
+    }
+
     private UrunKartDto MapToUrunKartDto(Urun u)
     {
         return new UrunKartDto

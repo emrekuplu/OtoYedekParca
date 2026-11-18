@@ -20,6 +20,10 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
 
     private List<SatisRaporDto> _allItems = new();
     private bool _isDisposed;
+    private bool _isBulkDateUpdating;
+
+    [ObservableProperty]
+    private bool _isTarihAraligiModu;
 
     [ObservableProperty]
     private DateTime _baslangicTarihi = DateTime.Today;
@@ -80,32 +84,102 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
         ApplyFilter();
     }
 
+    partial void OnBaslangicTarihiChanged(DateTime value)
+    {
+        if (_isBulkDateUpdating) return;
+
+        if (!IsTarihAraligiModu)
+        {
+            _isBulkDateUpdating = true;
+            try
+            {
+                BitisTarihi = value;
+            }
+            finally
+            {
+                _isBulkDateUpdating = false;
+            }
+
+            _ = RaporGetirAsync();
+        }
+    }
+
+    partial void OnIsTarihAraligiModuChanged(bool value)
+    {
+        if (_isBulkDateUpdating) return;
+
+        if (!value)
+        {
+            _isBulkDateUpdating = true;
+            try
+            {
+                BitisTarihi = BaslangicTarihi;
+            }
+            finally
+            {
+                _isBulkDateUpdating = false;
+            }
+
+            _ = RaporGetirAsync();
+        }
+    }
+
     [RelayCommand]
     private async Task BugunSecAsync()
     {
-        AktifHizliFiltre = "Bugun";
-        BaslangicTarihi = DateTime.Today;
-        BitisTarihi = DateTime.Today;
+        _isBulkDateUpdating = true;
+        try
+        {
+            AktifHizliFiltre = "Bugun";
+            IsTarihAraligiModu = false;
+            BaslangicTarihi = DateTime.Today;
+            BitisTarihi = DateTime.Today;
+        }
+        finally
+        {
+            _isBulkDateUpdating = false;
+        }
+
         await RaporGetirAsync();
     }
 
     [RelayCommand]
     private async Task DunSecAsync()
     {
-        AktifHizliFiltre = "Dun";
-        var dun = DateTime.Today.AddDays(-1);
-        BaslangicTarihi = dun;
-        BitisTarihi = dun;
+        _isBulkDateUpdating = true;
+        try
+        {
+            AktifHizliFiltre = "Dun";
+            IsTarihAraligiModu = false;
+            var dun = DateTime.Today.AddDays(-1);
+            BaslangicTarihi = dun;
+            BitisTarihi = dun;
+        }
+        finally
+        {
+            _isBulkDateUpdating = false;
+        }
+
         await RaporGetirAsync();
     }
 
     [RelayCommand]
     private async Task BuAySecAsync()
     {
-        AktifHizliFiltre = "BuAy";
-        var bugun = DateTime.Today;
-        BaslangicTarihi = new DateTime(bugun.Year, bugun.Month, 1);
-        BitisTarihi = bugun;
+        _isBulkDateUpdating = true;
+        try
+        {
+            AktifHizliFiltre = "BuAy";
+            IsTarihAraligiModu = true;
+            var bugun = DateTime.Today;
+            BaslangicTarihi = new DateTime(bugun.Year, bugun.Month, 1);
+            BitisTarihi = bugun;
+        }
+        finally
+        {
+            _isBulkDateUpdating = false;
+        }
+
         await RaporGetirAsync();
     }
 

@@ -57,6 +57,30 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
     private string _bildirimMetni = string.Empty;
 
     [ObservableProperty]
+    private string _barkodGiris = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSorgulaModu))]
+    private bool _isHizliSatisModu = true;
+
+    public bool IsSorgulaModu => !IsHizliSatisModu;
+
+    [ObservableProperty]
+    private bool _satisBildirimGorunur;
+
+    [ObservableProperty]
+    private string _satisBildirimMetni = string.Empty;
+
+    [ObservableProperty]
+    private bool _geriAlGorunur;
+
+    [ObservableProperty]
+    private bool _isSatisBildirimUyari;
+
+    private int? _sonSatilanUrunId;
+    private System.Threading.CancellationTokenSource? _satisBildirimCts;
+
+    [ObservableProperty]
     private Kategori? _seciliAnaKategori;
 
     [ObservableProperty]
@@ -704,6 +728,152 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         }
     }
 
+    [RelayCommand]
+    private void SorgulaModuSec() => IsHizliSatisModu = false;
+
+    [RelayCommand]
+    private void HizliSatisModuSec() => IsHizliSatisModu = true;
+
+    [RelayCommand]
+    public async Task BarkodOkutAsync()
+    {
+        var barkod = BarkodGiris?.Trim();
+        if (string.IsNullOrWhiteSpace(barkod)) return;
+
+        BarkodGiris = string.Empty;
+
+        if (!IsHizliSatisModu)
+        {
+            if (AnaKategoriler.Any())
+            {
+                SeciliAnaKategori = AnaKategoriler.First();
+            }
+
+            ListeFiltre = barkod;
+            ApplyFilters();
+
+            if (!Urunler.Any())
+            {
+                var scanResult = await _productService.ProcessBarcodeScanAsync(barkod, isDirectSale: false);
+                if (scanResult.IsSuccess && scanResult.Data != null && scanResult.Data.EslesenUrunler.Any())
+                {
+                    _allUrunler = scanResult.Data.EslesenUrunler;
+                    Urunler = new ObservableCollection<UrunKartDto>(scanResult.Data.EslesenUrunler);
+                    SelectedUrun = Urunler.FirstOrDefault();
+                }
+                else
+                {
+                    ShowSatisBildirim($"⚠ {scanResult.Message}", geriAlAktif: false, isUyari: true, sureMs: 4000);
+                }
+            }
+            else
+            {
+                SelectedUrun = Urunler.FirstOrDefault();
+            }
+
+            return;
+        }
+
+        var result = await _productService.ProcessBarcodeScanAsync(barkod, isDirectSale: true);
+        if (!result.IsSuccess || result.Data == null)
+        {
+            ShowSatisBildirim($"⚠ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
+            return;
+        }
+
+        if (result.Data.CokluEslesme)
+        {
+            _allUrunler = result.Data.EslesenUrunler;
+            Urunler = new ObservableCollection<UrunKartDto>(result.Data.EslesenUrunler);
+            SelectedUrun = Urunler.FirstOrDefault();
+            ShowSatisBildirim($"ℹ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 6000);
+            return;
+        }
+
+        if (result.Data.TekilUrunSatildi && result.Data.IslemGorenUrun != null)
+        {
+            var guncel = result.Data.IslemGorenUrun;
+            _sonSatilanUrunId = guncel.Id;
+
+            UpdateLocalStock(guncel);
+            ShowSatisBildirim(result.Message, geriAlAktif: true, isUyari: false, sureMs: 8000);
+        }
+    }
+
+    [RelayCommand]
+    public async Task SonSatisiGeriAlAsync()
+    {
+        if (!_sonSatilanUrunId.HasValue) return;
+
+        var urunId = _sonSatilanUrunId.Value;
+        var result = await _productService.UndoLastBarcodeSaleAsync(urunId);
+
+        if (result.IsSuccess && result.Data != null)
+        {
+            UpdateLocalStock(result.Data);
+            _sonSatilanUrunId = null;
+            ShowSatisBildirim(result.Message, geriAlAktif: false, isUyari: false, sureMs: 4000);
+        }
+        else
+        {
+            ShowSatisBildirim($"⚠ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
+        }
+    }
+
+    private void UpdateLocalStock(UrunKartDto guncel)
+    {
+        var allList = _allUrunler.ToList();
+        var existingAll = allList.FirstOrDefault(u => u.Id == guncel.Id);
+        if (existingAll != null)
+        {
+            existingAll.StokMiktari = guncel.StokMiktari;
+        }
+        else
+        {
+            allList.Insert(0, guncel);
+        }
+        _allUrunler = allList;
+
+        var existingUi = Urunler.FirstOrDefault(u => u.Id == guncel.Id);
+        if (existingUi != null)
+        {
+            existingUi.StokMiktari = guncel.StokMiktari;
+            SelectedUrun = existingUi;
+        }
+        else
+        {
+            Urunler.Insert(0, guncel);
+            SelectedUrun = guncel;
+        }
+    }
+
+    private async void ShowSatisBildirim(string mesaj, bool geriAlAktif, bool isUyari, int sureMs)
+    {
+        _satisBildirimCts?.Cancel();
+        _satisBildirimCts?.Dispose();
+        _satisBildirimCts = new System.Threading.CancellationTokenSource();
+        var token = _satisBildirimCts.Token;
+
+        SatisBildirimMetni = mesaj;
+        GeriAlGorunur = geriAlAktif;
+        IsSatisBildirimUyari = isUyari;
+        SatisBildirimGorunur = true;
+
+        try
+        {
+            await Task.Delay(sureMs, token);
+            if (!token.IsCancellationRequested && !_isDisposed)
+            {
+                SatisBildirimGorunur = false;
+                GeriAlGorunur = false;
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            // Yeni bildirim geldiğinde önceki zamanlayıcı iptal edilir
+        }
+    }
+
     public void Dispose()
     {
         if (_isDisposed) return;
@@ -713,6 +883,10 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         _searchCts?.Cancel();
         _searchCts?.Dispose();
         _searchCts = null;
+
+        _satisBildirimCts?.Cancel();
+        _satisBildirimCts?.Dispose();
+        _satisBildirimCts = null;
 
         GC.SuppressFinalize(this);
     }

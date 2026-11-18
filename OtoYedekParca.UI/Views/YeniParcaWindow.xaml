@@ -5,7 +5,7 @@
         Title="Yeni Parça Kaydı" Height="720" Width="680"
         WindowStartupLocation="CenterScreen"
         Background="#F8FAFC" Foreground="#0F172A"
-        FocusManager.FocusedElement="{Binding ElementName=TxtParcaAdi}"
+        FocusManager.FocusedElement="{Binding ElementName=TxtBarkod}"
         WindowStyle="None" AllowsTransparency="True" ResizeMode="NoResize">
     
     <!-- Modern Input Focus Style -->
@@ -134,7 +134,7 @@
                                 
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Barkod Kodu" FontSize="13" FontWeight="Bold" Foreground="#1E293B" Margin="0,0,0,6"/>
-                                    <TextBox Text="{Binding Barkod, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBox x:Name="TxtBarkod" Text="{Binding Barkod, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="TxtBarkod_PreviewKeyDown"/>
                                 </StackPanel>
                                 
                                 <StackPanel Grid.Column="2">
@@ -163,7 +163,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBox Text="{Binding YeniKod, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+                                        <TextBox x:Name="TxtYeniKod" Text="{Binding YeniKod, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="TxtYeniKod_PreviewKeyDown" Margin="0,0,8,0"/>
                                         <Button Grid.Column="1" Content="+ Ekle" Command="{Binding KodEkleCommand}" 
                                                 Background="#1E293B" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12" 
                                                 Padding="14,0" Height="36" Cursor="Hand" BorderThickness="0">

@@ -186,15 +186,61 @@
                     </Button>
                 </StackPanel>
 
-                <!-- Tarih Aralığı & Raporu Getir -->
+                <!-- Tarih Seçimi, Tarih Aralığı Anahtarı & Raporu Getir -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Başlangıç:" FontSize="12" FontWeight="SemiBold" Foreground="#475569"
+                    <TextBlock Text="Tarih:" FontSize="12" FontWeight="SemiBold" Foreground="#475569"
                                VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <DatePicker SelectedDate="{Binding BaslangicTarihi, Mode=TwoWay}" Margin="0,0,16,0"/>
+                    <DatePicker SelectedDate="{Binding BaslangicTarihi, Mode=TwoWay}"/>
 
-                    <TextBlock Text="Bitiş:" FontSize="12" FontWeight="SemiBold" Foreground="#475569"
-                               VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <DatePicker SelectedDate="{Binding BitisTarihi, Mode=TwoWay}" Margin="0,0,14,0"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                Visibility="{Binding IsTarihAraligiModu, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="—" FontSize="13" FontWeight="Bold" Foreground="#94A3B8"
+                                   VerticalAlignment="Center" Margin="8,0"/>
+                        <DatePicker SelectedDate="{Binding BitisTarihi, Mode=TwoWay}"/>
+                    </StackPanel>
+
+                    <ToggleButton IsChecked="{Binding IsTarihAraligiModu, Mode=TwoWay}"
+                                  Height="36" Padding="12,0" Margin="12,0,12,0" Cursor="Hand"
+                                  ToolTip="İki tarih arası raporlamak için açın">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton">
+                                <Setter Property="Background" Value="#F8FAFC"/>
+                                <Setter Property="Foreground" Value="#475569"/>
+                                <Setter Property="BorderBrush" Value="#CBD5E1"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="FontSize" Value="12"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="border"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="6"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE787;"
+                                                               FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="Tarih Aralığı" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="border" Property="Background" Value="#F1F5F9"/>
+                                                </Trigger>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="border" Property="Background" Value="#EFF6FF"/>
+                                                    <Setter TargetName="border" Property="BorderBrush" Value="#3B82F6"/>
+                                                    <Setter Property="Foreground" Value="#1D4ED8"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ToggleButton.Style>
+                    </ToggleButton>
 
                     <Button Height="36" Padding="16,0" Command="{Binding RaporGetirCommand}" Style="{StaticResource BtnPrimary}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

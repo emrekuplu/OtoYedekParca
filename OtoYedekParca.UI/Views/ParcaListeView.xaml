@@ -13,6 +13,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -105,8 +106,173 @@
             </StackPanel>
         </Grid>
 
+        <!-- ─── Barkod İşlem Barı & Hızlı Satış Bildirimi ────────── -->
+        <StackPanel Grid.Row="1" Margin="20,4,20,2">
+            <Border Background="#FFFFFF" CornerRadius="10"
+                    BorderBrush="#E2E8F0" BorderThickness="1"
+                    Padding="14,10">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" Opacity="0.025" BlurRadius="8" ShadowDepth="1" Direction="270"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,0,10,0">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E6;"
+                                       FontSize="14" Foreground="#2563EB" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Barkod Okut (F2):" FontSize="13" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" Height="36"
+                            Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1"
+                            CornerRadius="8" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <Grid>
+                            <TextBox x:Name="TxtBarkodOkut"
+                                     Text="{Binding BarkodGiris, UpdateSourceTrigger=PropertyChanged}"
+                                     PreviewKeyDown="TxtBarkodOkut_PreviewKeyDown"
+                                     Background="Transparent" BorderThickness="0"
+                                     FontSize="13.5" FontWeight="SemiBold" Foreground="#0F172A"
+                                     VerticalContentAlignment="Center" Padding="12,0"/>
+
+                            <TextBlock Text="USB / Kablosuz barkod okuyucu ile okutun veya barkodu yazıp Enter'a basın..."
+                                       FontSize="12.5" Foreground="#94A3B8"
+                                       VerticalAlignment="Center" IsHitTestVisible="False" Margin="12,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=TxtBarkodOkut}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Text, ElementName=TxtBarkodOkut}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+
+                    <!-- Mod Seçici -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Mod:" FontSize="12" FontWeight="SemiBold" Foreground="#64748B"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Border Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Sorgula / Bul"
+                                        Command="{Binding SorgulaModuSecCommand}"
+                                        Height="30" Padding="12,0" FontSize="12" FontWeight="SemiBold" Cursor="Hand" Margin="0,0,3,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Foreground" Value="#475569"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSorgulaModu}" Value="True">
+                                                    <Setter Property="Background" Value="#2563EB"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+
+                                <Button Content="Hızlı Satış (-1 Stok)"
+                                        Command="{Binding HizliSatisModuSecCommand}"
+                                        Height="30" Padding="12,0" FontSize="12" FontWeight="SemiBold" Cursor="Hand">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Foreground" Value="#475569"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHizliSatisModu}" Value="True">
+                                                    <Setter Property="Background" Value="#059669"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Hızlı Satış / Uyarı Bildirim Çubuğu -->
+            <Border Margin="0,8,0,0" CornerRadius="8" Padding="14,9" BorderThickness="1"
+                    Visibility="{Binding SatisBildirimGorunur, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#ECFDF5"/>
+                        <Setter Property="BorderBrush" Value="#A7F3D0"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSatisBildirimUyari}" Value="True">
+                                <Setter Property="Background" Value="#FEF3C7"/>
+                                <Setter Property="BorderBrush" Value="#FDE68A"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="{Binding SatisBildirimMetni}"
+                               FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#065F46"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSatisBildirimUyari}" Value="True">
+                                        <Setter Property="Foreground" Value="#92400E"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <Button Grid.Column="1" Content="[Geri Al]"
+                            Command="{Binding SonSatisiGeriAlCommand}"
+                            Visibility="{Binding GeriAlGorunur, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Background="#FFFFFF" Foreground="#DC2626"
+                            BorderBrush="#FECACA" BorderThickness="1"
+                            Padding="12,4" FontSize="12" FontWeight="Bold" Cursor="Hand"
+                            VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+
         <!-- ─── Ana Kart: DataGrid ────────────────────────────────── -->
-        <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="10"
+        <Border Grid.Row="2" Background="#FFFFFF" CornerRadius="10"
                 BorderBrush="#E2E8F0" BorderThickness="1"
                 Margin="20,10,20,16" Padding="0">
             <Border.Effect>
@@ -229,6 +395,7 @@
                 <Grid Grid.Row="1">
                     <DataGrid x:Name="MainDataGrid"
                               ItemsSource="{Binding Urunler}"
+                              SelectedItem="{Binding SelectedUrun, Mode=TwoWay}"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"

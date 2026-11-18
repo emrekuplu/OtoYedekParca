@@ -41,8 +41,15 @@ public partial class ParcaListeView : UserControl
     {
         base.OnPreviewKeyDown(e);
 
+        // F2: Barkod okutma kutusuna odaklan
+        if (e.Key == System.Windows.Input.Key.F2)
+        {
+            TxtBarkodOkut.Focus();
+            TxtBarkodOkut.SelectAll();
+            e.Handled = true;
+        }
         // ESC: Aramayı temizle ve odaklan
-        if (e.Key == System.Windows.Input.Key.Escape)
+        else if (e.Key == System.Windows.Input.Key.Escape)
         {
             if (DataContext is ViewModels.ParcaListeViewModel vm)
             {
@@ -58,6 +65,20 @@ public partial class ParcaListeView : UserControl
             TxtArama.Focus();
             TxtArama.SelectAll();
             e.Handled = true;
+        }
+    }
+
+    private async void TxtBarkodOkut_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter || e.Key == System.Windows.Input.Key.Return)
+        {
+            e.Handled = true;
+            if (DataContext is ViewModels.ParcaListeViewModel vm)
+            {
+                await vm.BarkodOkutAsync();
+            }
+            TxtBarkodOkut.Focus();
+            TxtBarkodOkut.SelectAll();
         }
     }
 

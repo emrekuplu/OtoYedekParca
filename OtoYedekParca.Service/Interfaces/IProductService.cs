@@ -17,4 +17,6 @@ public interface IProductService
     Task<ServiceResult<DashboardIstatistikDto>> GetDashboardStatsAsync();
     Task<ServiceResult<IEnumerable<UrunKartDto>>> GetUpdatedProductsAsync(DateTime since);
     Task<ServiceResult<IEnumerable<SatisRaporDto>>> GetSatisRaporuAsync(DateTime baslangic, DateTime bitis);
+    Task<ServiceResult<BarkodIslemSonucDto>> ProcessBarcodeScanAsync(string barcode, bool isDirectSale);
+    Task<ServiceResult<UrunKartDto>> UndoLastBarcodeSaleAsync(int urunId);
 }
