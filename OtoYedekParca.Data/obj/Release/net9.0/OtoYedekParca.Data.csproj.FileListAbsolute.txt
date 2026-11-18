@@ -15,3 +15,21 @@ C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\refint
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.pdb
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.genruntimeconfig.cache
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Data\obj\Release\net9.0\ref\OtoYedekParca.Data.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\bin\Release\net9.0\OtoYedekParca.Data.deps.json
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\bin\Release\net9.0\OtoYedekParca.Data.runtimeconfig.json
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\bin\Release\net9.0\OtoYedekParca.Data.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\bin\Release\net9.0\OtoYedekParca.Data.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\bin\Release\net9.0\OtoYedekParca.Core.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\bin\Release\net9.0\OtoYedekParca.Core.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.AssemblyInfo.cs
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.sourcelink.json
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedek.03B2BD6F.Up2Date
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\refint\OtoYedekParca.Data.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\OtoYedekParca.Data.genruntimeconfig.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Data\obj\Release\net9.0\ref\OtoYedekParca.Data.dll

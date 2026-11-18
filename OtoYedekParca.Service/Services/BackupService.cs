@@ -64,14 +64,17 @@ public class BackupService : IBackupService
             if (!File.Exists(filePath))
                 return ServiceResult<bool>.Error("Seçilen yedek dosyası bulunamadı.");
 
-            var jsonContent = await File.ReadAllTextAsync(filePath);
             var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true,
                 ReferenceHandler = ReferenceHandler.IgnoreCycles
             };
 
-            var backupData = JsonSerializer.Deserialize<BackupDto>(jsonContent, options);
+            BackupDto? backupData;
+            await using (var stream = File.OpenRead(filePath))
+            {
+                backupData = await JsonSerializer.DeserializeAsync<BackupDto>(stream, options);
+            }
 
             if (backupData == null || (backupData.Brands == null && backupData.Products == null))
                 return ServiceResult<bool>.Error("Yedek dosyası bozuk veya beklenen formatta değil.");
@@ -83,6 +86,8 @@ public class BackupService : IBackupService
 
             try
             {
+                context.ChangeTracker.AutoDetectChangesEnabled = false;
+
                 await context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE \"Markalar\", \"Urunler\", \"ParcaBarkodKodlari\", \"UrunMarkalar\", \"StokHareketleri\" CASCADE;");
 
                 var brands = backupData.Brands ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka>();
@@ -90,35 +95,40 @@ public class BackupService : IBackupService
                 var stockMovements = backupData.StockMovements ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.StokHareketi>();
 
                 await context.Markalar.AddRangeAsync(brands);
-                
+
+                var brandsById = brands.ToDictionary(b => b.Id);
                 foreach (var product in products)
                 {
                     var relMarkalar = product.UyumluMarkalar?.ToList() ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka>();
                     product.UyumluMarkalar?.Clear();
-                    
+
                     foreach (var rm in relMarkalar)
                     {
-                        var existingMarka = brands.FirstOrDefault(b => b.Id == rm.Id);
-                        if (existingMarka != null)
+                        if (brandsById.TryGetValue(rm.Id, out var existingMarka))
                         {
                             product.UyumluMarkalar ??= new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka>();
                             product.UyumluMarkalar.Add(existingMarka);
                         }
                     }
-                    await context.Urunler.AddAsync(product);
                 }
+
+                await context.Urunler.AddRangeAsync(products);
+                await context.SaveChangesAsync();
 
                 var validProductIds = products.Select(p => p.Id).ToHashSet();
-                foreach (var sm in stockMovements)
-                {
-                    if (validProductIds.Contains(sm.UrunId))
+                var validMovements = stockMovements
+                    .Where(sm => validProductIds.Contains(sm.UrunId))
+                    .Select(sm =>
                     {
                         sm.Urun = null;
-                        await context.StokHareketleri.AddAsync(sm);
-                    }
-                }
+                        return sm;
+                    });
 
-                await context.SaveChangesAsync();
+                foreach (var batch in validMovements.Chunk(2000))
+                {
+                    await context.StokHareketleri.AddRangeAsync(batch);
+                    await context.SaveChangesAsync();
+                }
 
                 await context.Database.ExecuteSqlRawAsync(@"
                     SELECT setval(pg_get_serial_sequence('""Markalar""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""Markalar"";
@@ -135,6 +145,10 @@ public class BackupService : IBackupService
             {
                 await transaction.RollbackAsync();
                 return ServiceResult<bool>.Error($"Veritabanı geri yüklenirken hata oluştu: {ex.Message}");
+            }
+            finally
+            {
+                context.ChangeTracker.AutoDetectChangesEnabled = true;
             }
         }
         catch (Exception ex)

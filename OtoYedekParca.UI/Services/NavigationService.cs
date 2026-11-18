@@ -32,13 +32,18 @@ public class NavigationService : ObservableObject, INavigationService
         {
             if (!ReferenceEquals(_currentView, value))
             {
-                if (_currentView is System.Windows.FrameworkElement oldElement && oldElement.DataContext is IDisposable disposableVm)
+                if (_currentView is System.Windows.FrameworkElement oldElement)
                 {
-                    disposableVm.Dispose();
+                    if (oldElement.DataContext is INavigationCleanup cleanupVm)
+                    {
+                        cleanupVm.Cleanup();
+                    }
+
+                    oldElement.DataContext = null;
                 }
-                else if (_currentView is IDisposable disposableView)
+                else if (_currentView is INavigationCleanup cleanupView)
                 {
-                    disposableView.Dispose();
+                    cleanupView.Cleanup();
                 }
             }
             SetProperty(ref _currentView, value);
@@ -57,6 +62,10 @@ public class NavigationService : ObservableObject, INavigationService
     {
         var viewModel = _serviceProvider.GetRequiredService<TViewModel>();
         CurrentView = ResolveView(viewModel);
+        if (viewModel is INavigationAware navAware)
+        {
+            navAware.OnNavigatedTo();
+        }
     }
 
     public void NavigateTo<TViewModel>(Action<TViewModel> initialize) where TViewModel : ObservableObject
@@ -64,6 +73,10 @@ public class NavigationService : ObservableObject, INavigationService
         var viewModel = _serviceProvider.GetRequiredService<TViewModel>();
         initialize(viewModel);
         CurrentView = ResolveView(viewModel);
+        if (viewModel is INavigationAware navAware)
+        {
+            navAware.OnNavigatedTo();
+        }
     }
 
     public async Task NavigateToAsync<TViewModel>(Func<TViewModel, Task> initializeAsync) where TViewModel : ObservableObject
@@ -71,6 +84,10 @@ public class NavigationService : ObservableObject, INavigationService
         var viewModel = _serviceProvider.GetRequiredService<TViewModel>();
         // Set CurrentView FIRST, so the UI updates immediately to the new view
         CurrentView = ResolveView(viewModel);
+        if (viewModel is INavigationAware navAware)
+        {
+            navAware.OnNavigatedTo();
+        }
         // Load data in the background AFTER the UI has transitioned
         await initializeAsync(viewModel);
     }

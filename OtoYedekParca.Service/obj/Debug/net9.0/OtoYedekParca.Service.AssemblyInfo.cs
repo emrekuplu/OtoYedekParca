@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OtoYedekParca.Service")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bbda2be40bbbda85afdc2acf5a0c5007b17a9402")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d5088b9ec5ef8484b0822b0f193e8894d14fe3e5")]
 [assembly: System.Reflection.AssemblyProductAttribute("OtoYedekParca.Service")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OtoYedekParca.Service")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

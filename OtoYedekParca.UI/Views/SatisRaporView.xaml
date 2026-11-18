@@ -387,6 +387,7 @@
                                 <Setter Property="MinHeight" Value="54"/>
                                 <Setter Property="BorderThickness" Value="0,0,0,1"/>
                                 <Setter Property="BorderBrush" Value="#F1F5F9"/>
+                                <EventSetter Event="MouseDoubleClick" Handler="RaporDataGridRow_MouseDoubleClick"/>
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
                                         <Setter Property="Background" Value="#F8FAFC"/>
@@ -549,7 +550,7 @@
                             </DataGridTemplateColumn>
 
                             <!-- 5. İşlem -->
-                            <DataGridTemplateColumn Header="İşlem" Width="115">
+                            <DataGridTemplateColumn Header="İşlem" Width="195">
                                 <DataGridTemplateColumn.HeaderStyle>
                                     <Style TargetType="DataGridColumnHeader">
                                         <Setter Property="Background" Value="#F1F5F9"/>
@@ -565,45 +566,91 @@
                                 </DataGridTemplateColumn.HeaderStyle>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Content="İptal (-1)"
-                                                Command="{Binding DataContext.IslemIptalEtCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"
-                                                Height="28" Padding="10,0"
-                                                FontSize="11.5" FontWeight="SemiBold"
-                                                Cursor="Hand" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                ToolTip="Bu üründeki son 1 adetlik işlemi iptal et">
-                                            <Button.Style>
-                                                <Style TargetType="Button">
-                                                    <Setter Property="Background" Value="#FEF2F2"/>
-                                                    <Setter Property="Foreground" Value="#DC2626"/>
-                                                    <Setter Property="BorderBrush" Value="#FECACA"/>
-                                                    <Setter Property="BorderThickness" Value="1"/>
-                                                    <Setter Property="Template">
-                                                        <Setter.Value>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="btnBorder"
-                                                                        Background="{TemplateBinding Background}"
-                                                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                                                        BorderThickness="{TemplateBinding BorderThickness}"
-                                                                        CornerRadius="6"
-                                                                        Padding="{TemplateBinding Padding}">
-                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter TargetName="btnBorder" Property="Background" Value="#FEE2E2"/>
-                                                                        <Setter TargetName="btnBorder" Property="BorderBrush" Value="#FCA5A5"/>
-                                                                    </Trigger>
-                                                                    <Trigger Property="IsPressed" Value="True">
-                                                                        <Setter TargetName="btnBorder" Property="Background" Value="#FECACA"/>
-                                                                    </Trigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button Command="{Binding DataContext.UrunDuzenleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Height="28" Padding="9,0" Margin="0,0,6,0"
+                                                    FontSize="11.5" FontWeight="SemiBold"
+                                                    Cursor="Hand" VerticalAlignment="Center"
+                                                    ToolTip="Ürün detayını gör / düzenle">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Background" Value="#EFF6FF"/>
+                                                        <Setter Property="Foreground" Value="#2563EB"/>
+                                                        <Setter Property="BorderBrush" Value="#BFDBFE"/>
+                                                        <Setter Property="BorderThickness" Value="1"/>
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="btnBorder"
+                                                                            Background="{TemplateBinding Background}"
+                                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                                            CornerRadius="6"
+                                                                            Padding="{TemplateBinding Padding}">
+                                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="btnBorder" Property="Background" Value="#DBEAFE"/>
+                                                                            <Setter TargetName="btnBorder" Property="BorderBrush" Value="#93C5FD"/>
+                                                                        </Trigger>
+                                                                        <Trigger Property="IsPressed" Value="True">
+                                                                            <Setter TargetName="btnBorder" Property="Background" Value="#BFDBFE"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </Button.Style>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;"
+                                                               FontSize="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Detay" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+
+                                            <Button Content="İptal (-1)"
+                                                    Command="{Binding DataContext.IslemIptalEtCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Height="28" Padding="10,0"
+                                                    FontSize="11.5" FontWeight="SemiBold"
+                                                    Cursor="Hand" VerticalAlignment="Center"
+                                                    ToolTip="Bu üründeki son 1 adetlik işlemi iptal et">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Background" Value="#FEF2F2"/>
+                                                        <Setter Property="Foreground" Value="#DC2626"/>
+                                                        <Setter Property="BorderBrush" Value="#FECACA"/>
+                                                        <Setter Property="BorderThickness" Value="1"/>
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="btnBorder"
+                                                                            Background="{TemplateBinding Background}"
+                                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                                            CornerRadius="6"
+                                                                            Padding="{TemplateBinding Padding}">
+                                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="btnBorder" Property="Background" Value="#FEE2E2"/>
+                                                                            <Setter TargetName="btnBorder" Property="BorderBrush" Value="#FCA5A5"/>
+                                                                        </Trigger>
+                                                                        <Trigger Property="IsPressed" Value="True">
+                                                                            <Setter TargetName="btnBorder" Property="Background" Value="#FECACA"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

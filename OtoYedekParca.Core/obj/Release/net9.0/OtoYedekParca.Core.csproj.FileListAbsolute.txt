@@ -9,3 +9,15 @@ C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Core\obj\Release\net9.0\OtoYed
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Core\obj\Release\net9.0\refint\OtoYedekParca.Core.dll
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.pdb
 C:\Users\Dell\Desktop\OtoYedekParca\OtoYedekParca.Core\obj\Release\net9.0\ref\OtoYedekParca.Core.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\bin\Release\net9.0\OtoYedekParca.Core.deps.json
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\bin\Release\net9.0\OtoYedekParca.Core.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\bin\Release\net9.0\OtoYedekParca.Core.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.AssemblyInfo.cs
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.sourcelink.json
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\refint\OtoYedekParca.Core.dll
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\OtoYedekParca.Core.pdb
+C:\Users\User\Desktop\Yeni klasör (2)\OtoYedekParca.Core\obj\Release\net9.0\ref\OtoYedekParca.Core.dll

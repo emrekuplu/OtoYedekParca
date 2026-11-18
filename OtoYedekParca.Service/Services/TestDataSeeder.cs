@@ -145,7 +145,7 @@ public class TestDataSeeder : ITestDataSeeder
 
         if (!existingBrands.Any(b => b.Ad.Equals("Diğer", StringComparison.OrdinalIgnoreCase)))
         {
-            context.Markalar.Add(new Marka { Ad = "Diğer", LogoYolu = "Assets/Logos/default.png" });
+            context.Markalar.Add(new Marka { Ad = "Diğer", LogoYolu = "Assets/Logos/other.png" });
             hasChanges = true;
         }
 

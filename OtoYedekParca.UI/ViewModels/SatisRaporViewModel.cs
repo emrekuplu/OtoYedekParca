@@ -6,14 +6,17 @@ using System.Threading.Tasks;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using OtoYedekParca.Core.DTOs;
 using OtoYedekParca.Core.Enums;
+using OtoYedekParca.Core.Helpers;
 using OtoYedekParca.Service.Interfaces;
 using OtoYedekParca.UI.Services;
+using OtoYedekParca.UI.Views;
 
 namespace OtoYedekParca.UI.ViewModels;
 
-public partial class SatisRaporViewModel : ObservableObject, IDisposable
+public partial class SatisRaporViewModel : ObservableObject, INavigationCleanup
 {
     public const string IslemTuruSatis = "Satışlar (Çıkış)";
     public const string IslemTuruGiris = "Mal Girişleri (Ekleme)";
@@ -21,6 +24,7 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     private readonly IProductService _productService;
     private readonly INavigationService _navigationService;
     private readonly IDatabaseNotificationService _notificationService;
+    private readonly IServiceProvider _serviceProvider;
 
     private List<SatisRaporDto> _allItems = new();
     private bool _isDisposed;
@@ -79,11 +83,13 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     public SatisRaporViewModel(
         IProductService productService,
         INavigationService navigationService,
-        IDatabaseNotificationService notificationService)
+        IDatabaseNotificationService notificationService,
+        IServiceProvider serviceProvider)
     {
         _productService = productService;
         _navigationService = navigationService;
         _notificationService = notificationService;
+        _serviceProvider = serviceProvider;
 
         _notificationService.OnVeriDegisti += NotificationService_OnVeriDegisti;
     }
@@ -250,6 +256,29 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private async Task UrunDuzenleAsync(SatisRaporDto? item)
+    {
+        if (item == null || IsBusy) return;
+
+        var urunCheck = await _productService.GetProductByIdAsync(item.UrunId);
+        if (!urunCheck.IsSuccess || urunCheck.Data == null)
+        {
+            MessageBox.Show(urunCheck.Message, "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var window = _serviceProvider.GetRequiredService<YeniParcaWindow>();
+        if (window != null && window.DataContext is YeniParcaViewModel vm)
+        {
+            await vm.InitializeForEditAsync(item.UrunId);
+            if (window.ShowDialog() == true)
+            {
+                await RaporGetirAsync();
+            }
+        }
+    }
+
+    [RelayCommand]
     private async Task IslemIptalEtAsync(SatisRaporDto? item)
     {
         if (item == null || IsBusy) return;
@@ -344,14 +373,16 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
 
         if (!string.IsNullOrWhiteSpace(AramaMetni))
         {
-            var query = AramaMetni.Trim();
-            var cleanCode = query.Replace(" ", "").Replace("-", "").ToLowerInvariant();
+            var tokens = SearchHelper.Tokenize(AramaMetni);
+            var cleanQuery = SearchHelper.NormalizeCode(AramaMetni);
 
-            filtered = filtered.Where(item =>
-                ContainsTurkish(item.ParcaAdi, query) ||
-                ContainsTurkish(item.UreticiFirma, query) ||
-                (!string.IsNullOrEmpty(item.Barkod) &&
-                 item.Barkod.Replace(" ", "").Replace("-", "").ToLowerInvariant().Contains(cleanCode)));
+            filtered = filtered
+                .Where(item => SearchHelper.MatchesAllTokens(
+                    $"{item.ParcaAdi} {item.UreticiFirma} {item.Barkod} {SearchHelper.NormalizeCode(item.Barkod)}",
+                    tokens))
+                .OrderByDescending(item => !string.IsNullOrEmpty(cleanQuery)
+                                        && !string.IsNullOrEmpty(item.Barkod)
+                                        && SearchHelper.NormalizeCode(item.Barkod) == cleanQuery);
         }
 
         var list = filtered.ToList();
@@ -369,30 +400,13 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static bool ContainsTurkish(string? source, string search)
-    {
-        if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(search))
-            return false;
-
-        static string Normalize(string text) =>
-            text.Replace("I", "ı")
-                .Replace("İ", "i")
-                .Replace("Ş", "ş")
-                .Replace("Ç", "ç")
-                .Replace("Ğ", "ğ")
-                .Replace("Ö", "ö")
-                .Replace("Ü", "ü")
-                .ToLowerInvariant();
-
-        return Normalize(source).Contains(Normalize(search));
-    }
-
-    public void Dispose()
+    public void Cleanup()
     {
         if (_isDisposed) return;
         _isDisposed = true;
 
         _notificationService.OnVeriDegisti -= NotificationService_OnVeriDegisti;
-        GC.SuppressFinalize(this);
+        RaporListesi.Clear();
+        _allItems.Clear();
     }
 }

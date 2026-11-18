@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using OtoYedekParca.Data;
 using OtoYedekParca.Data.Context;
 using OtoYedekParca.Service;
 using OtoYedekParca.Service.Interfaces;
@@ -110,12 +111,21 @@ public partial class App : Application
                                     FOR EACH STATEMENT EXECUTE FUNCTION notify_marka_degisiklik();
                                 END IF;
                             END $$;
+
+                            CREATE INDEX IF NOT EXISTS ""IX_StokHareketleri_IslemTarihi_HareketTipi""
+                            ON ""StokHareketleri"" (""IslemTarihi"", ""HareketTipi"");
+
+                            CREATE INDEX IF NOT EXISTS ""IX_StokHareketleri_UrunId_HareketTipi_IslemTarihi""
+                            ON ""StokHareketleri"" (""UrunId"", ""HareketTipi"", ""IslemTarihi"");
                         ";
                         await context.Database.ExecuteSqlRawAsync(sql);
 
                         // Eksik varsayılan binek araç markalarını tamamla (özel markalara dokunmaz)
                         var seeder = scope.ServiceProvider.GetRequiredService<ITestDataSeeder>();
                         await seeder.SyncBrandsAsync();
+
+                        // Canlı yayın (production) için örnek veri üretimi kapatıldı
+                        // await DatabaseSeeder.SeedAsync(context);
 
                         // Dummy data seeder kapatıldı (Üretim sürümü için temiz veritabanı)
                         // await seeder.ClearDummyProductsAsync();
@@ -129,9 +139,20 @@ public partial class App : Application
                         await vm.YenileAsync();
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // DB Başlatma Hatası loglanabilir
+                    if (Application.Current?.Dispatcher != null && !Application.Current.Dispatcher.HasShutdownStarted)
+                    {
+                        Application.Current.Dispatcher.Invoke(() =>
+                        {
+                            MessageBox.Show(
+                                $"Veritabanı sunucusuna bağlanılamadı veya veritabanı hazırlığı başarısız oldu.\n\nLütfen PostgreSQL servisinin çalıştığından ve 'appsettings.json' içindeki bağlantı ayarlarının doğru olduğundan emin olun.\n\nDetay: {ex.Message}",
+                                "Veritabanı Bağlantı Hatası",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                            this.Shutdown();
+                        });
+                    }
                 }
             });
         }
@@ -140,6 +161,15 @@ public partial class App : Application
             MessageBox.Show(ex.ToString(), "Başlatma Hatası");
             this.Shutdown();
         }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        if (ServiceProvider is IDisposable disposableProvider)
+        {
+            disposableProvider.Dispose();
+        }
+        base.OnExit(e);
     }
 
     private void ConfigureServices(IServiceCollection services)

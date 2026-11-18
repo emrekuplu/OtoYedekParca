@@ -231,7 +231,7 @@
                             </TextBlock>
 
                             <TextBox x:Name="TxtBarkodOkut" Grid.Column="0"
-                                     Text="{Binding BarkodGiris, UpdateSourceTrigger=PropertyChanged}"
+                                     Text="{Binding BarkodGiris, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      PreviewKeyDown="TxtBarkodOkut_PreviewKeyDown"
                                      Background="Transparent" BorderThickness="0"
                                      HorizontalAlignment="Stretch"
@@ -240,7 +240,11 @@
                                      VerticalContentAlignment="Center"
                                      Margin="0" Padding="0"
                                      FontSize="13" FontWeight="SemiBold" Foreground="#0F172A"
-                                     Panel.ZIndex="2"/>
+                                     Panel.ZIndex="2">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding BarkodOkutCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
 
                             <!-- Temizle (✕) Butonu -->
                             <Button Grid.Column="1" Content="✕"
@@ -293,6 +297,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Sorgula / Bul"
                                         Command="{Binding SorgulaModuSecCommand}"
+                                        Focusable="False"
                                         Height="30" Padding="12,0" FontSize="12" FontWeight="SemiBold" Cursor="Hand" Margin="0,0,3,0">
                                     <Button.Style>
                                         <Style TargetType="Button">
@@ -320,6 +325,7 @@
 
                                 <Button Content="Hızlı Satış (-1 Stok)"
                                         Command="{Binding HizliSatisModuSecCommand}"
+                                        Focusable="False"
                                         Height="30" Padding="12,0" FontSize="12" FontWeight="SemiBold" Cursor="Hand">
                                     <Button.Style>
                                         <Style TargetType="Button">
@@ -387,6 +393,7 @@
 
                     <Button Grid.Column="1" Content="[Geri Al]"
                             Command="{Binding SonSatisiGeriAlCommand}"
+                            Focusable="False"
                             Visibility="{Binding GeriAlGorunur, Converter={StaticResource BooleanToVisibilityConverter}}"
                             Background="#FFFFFF" Foreground="#DC2626"
                             BorderBrush="#FECACA" BorderThickness="1"

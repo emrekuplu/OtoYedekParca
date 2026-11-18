@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -8,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using System.IO;
 using OtoYedekParca.Core.DTOs;
+using OtoYedekParca.Core.Helpers;
 using OtoYedekParca.Service.Interfaces;
 using OtoYedekParca.UI.Services;
 using System.Windows;
@@ -21,7 +23,10 @@ public partial class MarkaCardItem : ObservableObject
     public int? MarkaId { get; set; }
     public string Baslik { get; set; } = string.Empty;
     public string AltMetin { get; set; } = string.Empty;
-    public int UrunAdedi { get; set; }
+
+    [ObservableProperty]
+    private int _urunAdedi;
+
     public string Ikon { get; set; } = "🚗";
     public string? LogoPath { get; set; }
     public string? ResolvedLogoPath { get; set; }
@@ -30,7 +35,7 @@ public partial class MarkaCardItem : ObservableObject
     public bool IsDigerMarkalar { get; set; }
 }
 
-public partial class MarkalarViewModel : ObservableObject
+public partial class MarkalarViewModel : ObservableObject, INavigationAware
 {
     private readonly IBrandService _brandService;
     private readonly IProductService _productService;
@@ -41,12 +46,22 @@ public partial class MarkalarViewModel : ObservableObject
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly MainViewModel _mainViewModel;
 
+    private static readonly ConcurrentDictionary<string, string?> _logoPathCache = new(StringComparer.OrdinalIgnoreCase);
     private static List<MarkaCardItem>? _cachedAllCards = null;
     private List<MarkaCardItem> _allCards = new();
+    private bool _hasLoadedOnce;
 
     public static void InvalidateCache()
     {
         _cachedAllCards = null;
+    }
+
+    public void OnNavigatedTo()
+    {
+        if (_hasLoadedOnce && _cachedAllCards == null && !IsRefreshing)
+        {
+            _ = LoadMarkalarAsync();
+        }
     }
 
     [ObservableProperty]
@@ -115,7 +130,11 @@ public partial class MarkalarViewModel : ObservableObject
     {
         try
         {
-            _cachedAllCards = null;
+            if (_navigationService.CurrentView is not MarkalarView)
+            {
+                _cachedAllCards = null;
+                return;
+            }
 
             var data = await Task.Run(async () => {
                 using var scope = _scopeFactory.CreateScope();
@@ -135,43 +154,82 @@ public partial class MarkalarViewModel : ObservableObject
                         Maliyet = g.Sum(x => (decimal?)(x.StokMiktari * x.AlisFiyati)) ?? 0
                     }).FirstOrDefaultAsync();
 
-                var tumMarkalar = await context.Markalar.AsNoTracking().ToListAsync();
-                
-                var brandsDto = tumMarkalar.Select(m => new MarkaUrunAdetDto
+                bool isMarkaEvent = string.Equals(e, "marka", StringComparison.OrdinalIgnoreCase);
+                List<MarkaUrunAdetDto>? brandsDto = null;
+
+                if (isMarkaEvent || _allCards.Count == 0 || parcaSayilari.Count != _allCards.Count(c => c.MarkaId.HasValue))
                 {
-                    MarkaId = m.Id,
-                    MarkaAdi = m.Ad,
-                    LogoPath = m.LogoYolu,
-                    UrunAdedi = parcaSayilari.TryGetValue(m.Id, out int count) ? count : 0
-                }).ToList();
+                    var tumMarkalar = await context.Markalar.AsNoTracking().ToListAsync();
+                    brandsDto = tumMarkalar.Select(m => new MarkaUrunAdetDto
+                    {
+                        MarkaId = m.Id,
+                        MarkaAdi = m.Ad,
+                        LogoPath = m.LogoYolu,
+                        UrunAdedi = parcaSayilari.TryGetValue(m.Id, out int count) ? count : 0
+                    }).ToList();
+                }
 
                 return new { ParcaSayilari = parcaSayilari, Istatistik = istatistik, BrandsDto = brandsDto };
             });
 
-            var hazirListe = BuildCardList(data.BrandsDto, data.Istatistik?.Cesit ?? 0);
-            _cachedAllCards = hazirListe;
-
-            if (Application.Current?.Dispatcher != null)
+            if (_navigationService.CurrentView is not MarkalarView)
             {
-                Application.Current.Dispatcher.Invoke(() =>
+                _cachedAllCards = null;
+                return;
+            }
+
+            var toplamCesit = data.Istatistik?.Cesit ?? 0;
+            var toplamAdet = data.Istatistik?.Toplam ?? 0;
+            var toplamMaliyet = data.Istatistik?.Maliyet ?? 0;
+
+            if (data.BrandsDto != null)
+            {
+                var hazirListe = BuildCardList(data.BrandsDto, toplamCesit);
+                _cachedAllCards = hazirListe;
+
+                void ApplyRebuild()
                 {
-                    KayitliCesitSayisi = data.Istatistik?.Cesit ?? 0;
-                    ToplamStokAdedi = data.Istatistik?.Toplam ?? 0;
-                    ToplamStokMaliyeti = data.Istatistik?.Maliyet ?? 0;
-                    if (_mainViewModel != null) _mainViewModel.ToplamMaliyet = data.Istatistik?.Maliyet ?? 0;
+                    KayitliCesitSayisi = toplamCesit;
+                    ToplamStokAdedi = toplamAdet;
+                    ToplamStokMaliyeti = toplamMaliyet;
+                    if (_mainViewModel != null) _mainViewModel.ToplamMaliyet = toplamMaliyet;
                     _allCards = hazirListe;
-                    
-                    if (string.IsNullOrWhiteSpace(MarkaFiltre))
+                    Markalar = new ObservableCollection<MarkaCardItem>(GetFilteredCards());
+                }
+
+                if (Application.Current?.Dispatcher != null)
+                    Application.Current.Dispatcher.Invoke(ApplyRebuild);
+                else
+                    ApplyRebuild();
+            }
+            else
+            {
+                void ApplyInPlaceUpdate()
+                {
+                    KayitliCesitSayisi = toplamCesit;
+                    ToplamStokAdedi = toplamAdet;
+                    ToplamStokMaliyeti = toplamMaliyet;
+                    if (_mainViewModel != null) _mainViewModel.ToplamMaliyet = toplamMaliyet;
+
+                    foreach (var card in _allCards)
                     {
-                        Markalar = new ObservableCollection<MarkaCardItem>(_allCards);
+                        if (card.IsTumParcalar)
+                        {
+                            card.UrunAdedi = toplamCesit;
+                        }
+                        else if (card.MarkaId.HasValue)
+                        {
+                            card.UrunAdedi = data.ParcaSayilari.TryGetValue(card.MarkaId.Value, out int count) ? count : 0;
+                        }
                     }
-                    else
-                    {
-                        var lower = MarkaFiltre.Trim().ToLower();
-                        var filtered = _allCards.Where(c => c.IsTumParcalar || c.Baslik.ToLower().Contains(lower));
-                        Markalar = new ObservableCollection<MarkaCardItem>(filtered);
-                    }
-                });
+
+                    _cachedAllCards = _allCards;
+                }
+
+                if (Application.Current?.Dispatcher != null)
+                    Application.Current.Dispatcher.Invoke(ApplyInPlaceUpdate);
+                else
+                    ApplyInPlaceUpdate();
             }
         }
         catch
@@ -311,6 +369,7 @@ public partial class MarkalarViewModel : ObservableObject
 
             var hazirListe = BuildCardList(data.BrandsDto, data.Istatistik?.Cesit ?? 0);
             _cachedAllCards = hazirListe;
+            _hasLoadedOnce = true;
 
             // 4. UI'a TEK SEFERDE ata (Sayarak gelme olayını bitiren adım)
             if (Application.Current?.Dispatcher != null)
@@ -322,17 +381,7 @@ public partial class MarkalarViewModel : ObservableObject
                     ToplamStokMaliyeti = data.Istatistik?.Maliyet ?? 0;
                     if (_mainViewModel != null) _mainViewModel.ToplamMaliyet = data.Istatistik?.Maliyet ?? 0;
                     _allCards = hazirListe;
-                    
-                    if (string.IsNullOrWhiteSpace(MarkaFiltre))
-                    {
-                        Markalar = new ObservableCollection<MarkaCardItem>(_allCards);
-                    }
-                    else
-                    {
-                        var lower = MarkaFiltre.Trim().ToLower();
-                        var filtered = _allCards.Where(c => c.IsTumParcalar || c.Baslik.ToLower().Contains(lower));
-                        Markalar = new ObservableCollection<MarkaCardItem>(filtered);
-                    }
+                    Markalar = new ObservableCollection<MarkaCardItem>(GetFilteredCards());
                 });
             }
             else
@@ -342,17 +391,7 @@ public partial class MarkalarViewModel : ObservableObject
                 ToplamStokMaliyeti = data.Istatistik?.Maliyet ?? 0;
                 if (_mainViewModel != null) _mainViewModel.ToplamMaliyet = data.Istatistik?.Maliyet ?? 0;
                 _allCards = hazirListe;
-                
-                if (string.IsNullOrWhiteSpace(MarkaFiltre))
-                {
-                    Markalar = new ObservableCollection<MarkaCardItem>(_allCards);
-                }
-                else
-                {
-                    var lower = MarkaFiltre.Trim().ToLower();
-                    var filtered = _allCards.Where(c => c.IsTumParcalar || c.Baslik.ToLower().Contains(lower));
-                    Markalar = new ObservableCollection<MarkaCardItem>(filtered);
-                }
+                Markalar = new ObservableCollection<MarkaCardItem>(GetFilteredCards());
             }
         }
         finally
@@ -428,6 +467,7 @@ public partial class MarkalarViewModel : ObservableObject
     partial void OnMarkaFiltreChanged(string value)
     {
         _searchCts?.Cancel();
+        _searchCts?.Dispose();
         _searchCts = new System.Threading.CancellationTokenSource();
         var token = _searchCts.Token;
 
@@ -441,11 +481,22 @@ public partial class MarkalarViewModel : ObservableObject
                     ApplyFilter();
                 }
             }
-            catch (TaskCanceledException)
+            catch (OperationCanceledException)
             {
                 // Ignored
             }
         }, token);
+    }
+
+    private IEnumerable<MarkaCardItem> GetFilteredCards()
+    {
+        var tokens = SearchHelper.Tokenize(MarkaFiltre);
+        if (tokens.Length == 0)
+            return _allCards;
+
+        return _allCards.Where(c =>
+            c.IsTumParcalar ||
+            SearchHelper.MatchesAllTokens($"{c.Baslik} {c.AltMetin}", tokens));
     }
 
     private void ApplyFilter()
@@ -454,65 +505,51 @@ public partial class MarkalarViewModel : ObservableObject
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                if (string.IsNullOrWhiteSpace(MarkaFiltre))
-                {
-                    Markalar = new ObservableCollection<MarkaCardItem>(_allCards);
-                }
-                else
-                {
-                    var lower = MarkaFiltre.Trim().ToLower();
-                    var filtered = _allCards.Where(c => c.IsTumParcalar || c.Baslik.ToLower().Contains(lower));
-                    Markalar = new ObservableCollection<MarkaCardItem>(filtered);
-                }
+                Markalar = new ObservableCollection<MarkaCardItem>(GetFilteredCards());
             });
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(MarkaFiltre))
-            {
-                Markalar = new ObservableCollection<MarkaCardItem>(_allCards);
-            }
-            else
-            {
-                var lower = MarkaFiltre.Trim().ToLower();
-                var filtered = _allCards.Where(c => c.IsTumParcalar || c.Baslik.ToLower().Contains(lower));
-                Markalar = new ObservableCollection<MarkaCardItem>(filtered);
-            }
+            Markalar = new ObservableCollection<MarkaCardItem>(GetFilteredCards());
         }
     }
 
     private static string? ResolveBrandLogo(string? explicitLogoPath, string markaAdi)
     {
-        var candidatePaths = new List<string>();
-
-        if (!string.IsNullOrWhiteSpace(explicitLogoPath))
+        var cacheKey = $"{explicitLogoPath ?? string.Empty}|{markaAdi}";
+        return _logoPathCache.GetOrAdd(cacheKey, _ =>
         {
-            candidatePaths.Add(explicitLogoPath.Trim());
-        }
+            var candidatePaths = new List<string>();
 
-        var clean = markaAdi.Trim().ToLowerInvariant();
-        candidatePaths.Add($"Assets/Logos/{clean}.png");
-        candidatePaths.Add($"Assets/Logos/{clean.Replace(" ", "").Replace("-", "")}.png");
-
-        foreach (var relPath in candidatePaths)
-        {
-            var normalized = relPath.Replace('/', Path.DirectorySeparatorChar);
-
-            var p1 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, normalized);
-            if (File.Exists(p1)) return p1;
-
-            var p2 = Path.Combine(Environment.CurrentDirectory, normalized);
-            if (File.Exists(p2)) return p2;
-
-            try
+            if (!string.IsNullOrWhiteSpace(explicitLogoPath))
             {
-                var p3 = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", normalized));
-                if (File.Exists(p3)) return p3;
+                candidatePaths.Add(explicitLogoPath.Trim());
             }
-            catch { }
-        }
 
-        return null;
+            var clean = markaAdi.Trim().ToLowerInvariant();
+            candidatePaths.Add($"Assets/Logos/{clean}.png");
+            candidatePaths.Add($"Assets/Logos/{clean.Replace(" ", "").Replace("-", "")}.png");
+
+            foreach (var relPath in candidatePaths)
+            {
+                var normalized = relPath.Replace('/', Path.DirectorySeparatorChar);
+
+                var p1 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, normalized);
+                if (File.Exists(p1)) return p1;
+
+                var p2 = Path.Combine(Environment.CurrentDirectory, normalized);
+                if (File.Exists(p2)) return p2;
+
+                try
+                {
+                    var p3 = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", normalized));
+                    if (File.Exists(p3)) return p3;
+                }
+                catch { }
+            }
+
+            return null;
+        });
     }
 
     [RelayCommand]

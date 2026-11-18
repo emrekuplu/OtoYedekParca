@@ -401,29 +401,39 @@ public class ProductService : IProductService
         }
     }
 
+    private static string EscapeLikePattern(string value)
+    {
+        return value
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
+    }
+
     public async Task<ServiceResult<BarkodIslemSonucDto>> ProcessBarcodeScanAsync(string barcode, bool isDirectSale)
     {
         if (string.IsNullOrWhiteSpace(barcode))
             return ServiceResult<BarkodIslemSonucDto>.Error("Barkod boş olamaz.");
 
         var trimmed = barcode.Trim();
-        var lower = trimmed.ToLower();
-        var clean = trimmed.Replace(" ", "").Replace("-", "").ToLower();
+        var cleanInput = trimmed.Replace(" ", "").Replace("-", "");
+        var exactLike = EscapeLikePattern(trimmed);
+        var cleanLike = EscapeLikePattern(cleanInput);
 
         try
         {
             using var scope = _scopeFactory.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
 
-            // 1. Önce ürünün ana Barkod alanında ara
+            // 1. Önce ürünün ana Barkod alanında ara (veritabanı ILIKE + boşluk/tire temizli eşleşme)
             var eslesenler = await context.Urunler
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(u => u.AlternatifKodlar)
                 .Include(u => u.UyumluMarkalar)
                 .Include(u => u.Kategori)
                 .Where(u => u.Barkod != null &&
-                            (u.Barkod.ToLower() == lower ||
-                             u.Barkod.Replace(" ", "").Replace("-", "").ToLower() == clean))
+                            (EF.Functions.ILike(u.Barkod, exactLike, "\\") ||
+                             EF.Functions.ILike(u.Barkod.Replace(" ", "").Replace("-", ""), cleanLike, "\\")))
                 .ToListAsync();
 
             // 2. Bulunamazsa alternatif kodlar (ParcaBarkodKodlari) içinde ara
@@ -431,12 +441,13 @@ public class ProductService : IProductService
             {
                 eslesenler = await context.Urunler
                     .AsNoTracking()
+                    .AsSplitQuery()
                     .Include(u => u.AlternatifKodlar)
                     .Include(u => u.UyumluMarkalar)
                     .Include(u => u.Kategori)
                     .Where(u => u.AlternatifKodlar.Any(a => a.Kod != null &&
-                                (a.Kod.ToLower() == lower ||
-                                 a.Kod.Replace(" ", "").Replace("-", "").ToLower() == clean)))
+                                (EF.Functions.ILike(a.Kod, exactLike, "\\") ||
+                                 EF.Functions.ILike(a.Kod.Replace(" ", "").Replace("-", ""), cleanLike, "\\"))))
                     .ToListAsync();
             }
 

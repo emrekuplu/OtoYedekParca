@@ -20,6 +20,7 @@ public class DatabaseNotificationService : IDatabaseNotificationService, IDispos
     private CancellationTokenSource? _listenerCts;
     private readonly int _debounceMilliseconds = 300;
     private bool _isListening;
+    private bool _hasConnectedBefore;
     private const string ChannelName = "parca_degisim_kanali";
 
     public event EventHandler<string>? OnVeriDegisti;
@@ -27,8 +28,12 @@ public class DatabaseNotificationService : IDatabaseNotificationService, IDispos
     public DatabaseNotificationService(IConfiguration configuration, ILogger<DatabaseNotificationService> logger)
     {
         var connStr = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string not found.");
-        var notifConnStr = connStr.TrimEnd(';') + ";Pooling=false;";
-        _connectionString = notifConnStr;
+        var builder = new NpgsqlConnectionStringBuilder(connStr)
+        {
+            Pooling = false,
+            KeepAlive = 30
+        };
+        _connectionString = builder.ConnectionString;
         _logger = logger;
     }
 
@@ -89,8 +94,24 @@ public class DatabaseNotificationService : IDatabaseNotificationService, IDispos
 
                 using var cmd = new NpgsqlCommand($"LISTEN {ChannelName};", _connection);
                 await cmd.ExecuteNonQueryAsync(cancellationToken);
-                
+
+                var isReconnect = _hasConnectedBefore;
+                _hasConnectedBefore = true;
+
                 _logger.LogInformation("PostgreSQL veritabanı dinlenmeye başlandı: {ChannelName}", ChannelName);
+
+                if (isReconnect)
+                {
+                    try
+                    {
+                        OnVeriDegisti?.Invoke(this, "reconnect");
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Yeniden bağlanma sonrası senkronizasyon bildirimi tetiklenirken hata oluştu.");
+                    }
+                }
+
                 break;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

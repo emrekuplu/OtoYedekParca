@@ -1,22 +1,24 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OtoYedekParca.Core.Entities;
 using OtoYedekParca.Core.DTOs;
+using OtoYedekParca.Core.Helpers;
 using OtoYedekParca.Service.Interfaces;
 using OtoYedekParca.UI.Services;
 using OtoYedekParca.UI.Views;
 using Microsoft.Extensions.DependencyInjection;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using System;
-using System.Text.Json;
 
 namespace OtoYedekParca.UI.ViewModels;
 
-public partial class ParcaListeViewModel : ObservableObject, IDisposable
+public partial class ParcaListeViewModel : ObservableObject, INavigationCleanup
 {
     private readonly IProductService _productService;
     private readonly INavigationService _navigationService;
@@ -123,11 +125,14 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         {
             using var scope = _scopeFactory.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
-            _tumKategorilerDb = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(context.Kategoriler);
+            var kategoriler = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(context.Kategoriler);
+            if (_isDisposed) return;
+            _tumKategorilerDb = kategoriler;
             
             if (Application.Current?.Dispatcher != null)
             {
                 await Application.Current.Dispatcher.InvokeAsync(() => {
+                    if (_isDisposed) return;
                     var list = new ObservableCollection<Kategori>
                     {
                         new Kategori { Id = 0, Ad = "Tümü" }
@@ -189,31 +194,34 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
             using (var scope = _scopeFactory.CreateScope())
             {
                 var scopedProductService = scope.ServiceProvider.GetRequiredService<IProductService>();
+                var updatedIds = await PerformDeltaSyncAsync(scopedProductService);
 
-                if (changedId.HasValue)
+                if (changedId.HasValue
+                    && updatedIds != null
+                    && !updatedIds.Contains(changedId.Value)
+                    && _allUrunler.Any(u => u.Id == changedId.Value))
                 {
-                    // Silinme kontrolü bağımsız scopedProductService üzerinden (ana DbContext ile çakışmaz)
-                    var productCheck = await scopedProductService.GetProductByIdAsync(changedId.Value);
-                    if (!productCheck.IsSuccess)
-                    {
-                        // Ürün DB'de yok, demek ki silinmiş.
-                        if (Application.Current?.Dispatcher != null)
-                        {
-                            await Application.Current.Dispatcher.InvokeAsync(() =>
-                            {
-                                var uiItem = Urunler.FirstOrDefault(u => u.Id == changedId.Value);
-                                if (uiItem != null) Urunler.Remove(uiItem);
+                    var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
+                    var exists = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AnyAsync(
+                        Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(context.Urunler),
+                        u => u.Id == changedId.Value);
 
-                                var allUrunlerList = _allUrunler.ToList();
-                                var allItem = allUrunlerList.FirstOrDefault(u => u.Id == changedId.Value);
-                                if (allItem != null) allUrunlerList.Remove(allItem);
-                                _allUrunler = allUrunlerList;
-                            });
-                        }
+                    if (!exists && Application.Current?.Dispatcher != null)
+                    {
+                        await Application.Current.Dispatcher.InvokeAsync(() =>
+                        {
+                            if (_isDisposed) return;
+
+                            var uiItem = Urunler.FirstOrDefault(u => u.Id == changedId.Value);
+                            if (uiItem != null) Urunler.Remove(uiItem);
+
+                            var allUrunlerList = _allUrunler.ToList();
+                            var allItem = allUrunlerList.FirstOrDefault(u => u.Id == changedId.Value);
+                            if (allItem != null) allUrunlerList.Remove(allItem);
+                            _allUrunler = allUrunlerList;
+                        });
                     }
                 }
-
-                await PerformDeltaSyncAsync(scopedProductService);
             }
         }
         catch
@@ -222,75 +230,104 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         }
     }
 
-    private async Task PerformDeltaSyncAsync(IProductService? scopedProductService = null)
+    private async Task<HashSet<int>?> PerformDeltaSyncAsync(IProductService? scopedProductService = null)
     {
-        if (_isDisposed || IsBusy) return;
+        if (_isDisposed || IsBusy) return null;
 
         if (scopedProductService != null)
         {
-            await ExecuteDeltaSyncInternalAsync(scopedProductService);
+            return await ExecuteDeltaSyncInternalAsync(scopedProductService);
         }
-        else
-        {
-            using var scope = _scopeFactory.CreateScope();
-            var scopedService = scope.ServiceProvider.GetRequiredService<IProductService>();
-            await ExecuteDeltaSyncInternalAsync(scopedService);
-        }
+
+        using var scope = _scopeFactory.CreateScope();
+        var scopedService = scope.ServiceProvider.GetRequiredService<IProductService>();
+        return await ExecuteDeltaSyncInternalAsync(scopedService);
     }
 
-    private async Task ExecuteDeltaSyncInternalAsync(IProductService scopedProductService)
+    private async Task<HashSet<int>?> ExecuteDeltaSyncInternalAsync(IProductService scopedProductService)
     {
-        if (_isDisposed) return;
+        if (_isDisposed) return null;
 
         var result = await scopedProductService.GetUpdatedProductsAsync(_sonKontrolTarihi);
-        if (_isDisposed) return;
+        if (_isDisposed) return null;
 
-        if (result.IsSuccess && result.Data != null && result.Data.Any())
+        if (!result.IsSuccess || result.Data == null)
+            return null;
+
+        var updatedList = result.Data as IList<UrunKartDto> ?? result.Data.ToList();
+        var updatedIds = updatedList.Select(u => u.Id).ToHashSet();
+
+        if (updatedList.Count > 0)
         {
             _sonKontrolTarihi = DateTime.UtcNow;
 
-            if (Application.Current?.Dispatcher != null)
+            void ApplyDeltaOnUi()
             {
-                await Application.Current.Dispatcher.InvokeAsync(() =>
+                if (_isDisposed) return;
+
+                int? selectedId = SelectedUrun?.Id;
+                var allUrunlerList = _allUrunler.ToList();
+                bool structureChanged = false;
+
+                foreach (var updated in updatedList)
                 {
-                    if (_isDisposed) return;
+                    var existingAll = allUrunlerList.FirstOrDefault(u => u.Id == updated.Id);
+                    bool matchesBrand = !_currentMarkaId.HasValue || updated.UyumluMarkaIdleri.Contains(_currentMarkaId.Value);
 
-                    var selectedId = SelectedUrun?.Id;
-                    var allUrunlerList = _allUrunler.ToList();
-
-                    foreach (var updated in result.Data)
+                    if (existingAll != null)
                     {
-                        var existingAll = allUrunlerList.FirstOrDefault(u => u.Id == updated.Id);
-                        bool matchesBrand = !_currentMarkaId.HasValue || updated.UyumluMarkaIdleri.Contains(_currentMarkaId.Value);
-
-                        if (existingAll != null)
+                        if (matchesBrand || updated.Id == _sonSatilanUrunId)
                         {
-                            if (matchesBrand)
+                            var indexAll = allUrunlerList.IndexOf(existingAll);
+                            allUrunlerList[indexAll] = updated;
+
+                            var existingUi = Urunler.FirstOrDefault(u => u.Id == updated.Id);
+                            if (existingUi != null
+                                && existingUi.ParcaAdi == updated.ParcaAdi
+                                && existingUi.Barkod == updated.Barkod
+                                && existingUi.KategoriId == updated.KategoriId)
                             {
-                                var indexAll = allUrunlerList.IndexOf(existingAll);
-                                allUrunlerList[indexAll] = updated;
+                                existingUi.StokMiktari = updated.StokMiktari;
+                                existingUi.SatisFiyati = updated.SatisFiyati;
+                                allUrunlerList[indexAll] = existingUi;
                             }
                             else
                             {
-                                allUrunlerList.Remove(existingAll);
+                                structureChanged = true;
                             }
                         }
-                        else if (matchesBrand && string.IsNullOrEmpty(_currentArama))
+                        else
                         {
-                            allUrunlerList.Add(updated);
+                            allUrunlerList.Remove(existingAll);
+                            structureChanged = true;
                         }
                     }
-
-                    _allUrunler = allUrunlerList;
-                    ApplyFilters();
-
-                    if (selectedId.HasValue)
+                    else if (matchesBrand && string.IsNullOrEmpty(_currentArama))
                     {
-                        SelectedUrun = Urunler.FirstOrDefault(u => u.Id == selectedId.Value);
+                        allUrunlerList.Add(updated);
+                        structureChanged = true;
                     }
-                });
+                }
+
+                _allUrunler = allUrunlerList;
+
+                if (structureChanged)
+                {
+                    _ = ApplyFiltersAsync(selectUrunId: selectedId);
+                }
+            }
+
+            if (Application.Current?.Dispatcher != null)
+            {
+                await Application.Current.Dispatcher.InvokeAsync(ApplyDeltaOnUi);
+            }
+            else
+            {
+                ApplyDeltaOnUi();
             }
         }
+
+        return updatedIds;
     }
 
 
@@ -303,6 +340,8 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
 
     public async Task InitializeTumParcalar()
     {
+        if (_isDisposed) return;
+
         try
         {
             _currentMarkaId = null;
@@ -318,19 +357,12 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 return await scopedService.GetAllProductsAsync();
             });
 
+            if (_isDisposed) return;
+
             if (result.IsSuccess && result.Data != null)
             {
                 _allUrunler = result.Data ?? new List<UrunKartDto>();
-                if (Application.Current?.Dispatcher != null)
-                {
-                    await Application.Current.Dispatcher.InvokeAsync(() => {
-                        ApplyFilters();
-                    });
-                }
-                else
-                {
-                    ApplyFilters();
-                }
+                await ApplyFiltersAsync();
             }
         }
         catch
@@ -341,6 +373,8 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
 
     public async Task InitializeMarka(int markaId, string markaAdi)
     {
+        if (_isDisposed) return;
+
         try
         {
             _currentMarkaId = markaId;
@@ -356,19 +390,12 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 return await scopedService.GetProductsByBrandAsync(markaId);
             });
 
+            if (_isDisposed) return;
+
             if (result.IsSuccess && result.Data != null)
             {
                 _allUrunler = result.Data ?? new List<UrunKartDto>();
-                if (Application.Current?.Dispatcher != null)
-                {
-                    await Application.Current.Dispatcher.InvokeAsync(() => {
-                        ApplyFilters();
-                    });
-                }
-                else
-                {
-                    ApplyFilters();
-                }
+                await ApplyFiltersAsync();
             }
         }
         catch
@@ -379,6 +406,8 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
 
     public async Task InitializeArama(string query)
     {
+        if (_isDisposed) return;
+
         try
         {
             _currentMarkaId = null;
@@ -394,19 +423,12 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 return await scopedService.SearchProductsAsync(query);
             });
 
+            if (_isDisposed) return;
+
             if (result.IsSuccess && result.Data != null)
             {
                 _allUrunler = result.Data ?? new List<UrunKartDto>();
-                if (Application.Current?.Dispatcher != null)
-                {
-                    await Application.Current.Dispatcher.InvokeAsync(() => {
-                        ApplyFilters();
-                    });
-                }
-                else
-                {
-                    ApplyFilters();
-                }
+                await ApplyFiltersAsync();
             }
         }
         catch
@@ -432,19 +454,23 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
             }
         }
         OnPropertyChanged(nameof(AltKategoriPanelGorunur));
-        ApplyFilters();
+        _ = ApplyFiltersAsync();
     }
 
     partial void OnSeciliAltKategoriChanged(Kategori? value)
     {
-        ApplyFilters();
+        _ = ApplyFiltersAsync();
     }
 
     private System.Threading.CancellationTokenSource? _searchCts;
+    private int _filterRequestId;
 
     partial void OnListeFiltreChanged(string value)
     {
+        if (_isDisposed) return;
+
         _searchCts?.Cancel();
+        _searchCts?.Dispose();
         _searchCts = new System.Threading.CancellationTokenSource();
         var token = _searchCts.Token;
 
@@ -453,19 +479,12 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
             try
             {
                 await Task.Delay(300, token);
-                if (!token.IsCancellationRequested)
+                if (!token.IsCancellationRequested && !_isDisposed)
                 {
-                    if (Application.Current?.Dispatcher != null)
-                    {
-                        await Application.Current.Dispatcher.InvokeAsync(() => ApplyFilters());
-                    }
-                    else
-                    {
-                        ApplyFilters();
-                    }
+                    await ApplyFiltersAsync(cancellationToken: token);
                 }
             }
-            catch (TaskCanceledException)
+            catch (OperationCanceledException)
             {
                 // Ignored
             }
@@ -476,98 +495,113 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
     private void FiltreyiTemizle()
     {
         ListeFiltre = string.Empty;
+        _searchCts?.Cancel();
         if (AnaKategoriler.Any())
         {
             SeciliAnaKategori = AnaKategoriler.First();
         }
         OnPropertyChanged(nameof(AltKategoriPanelGorunur));
-        ApplyFilters();
+        _ = ApplyFiltersAsync();
     }
 
-    private bool ContainsTurkish(string? source, string search)
+    private static string BuildSearchText(UrunKartDto u)
     {
-        if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(search)) return false;
-        
-        string Normalize(string text)
-        {
-            return text.Replace("I", "ı").Replace("İ", "i")
-                       .Replace("Ş", "ş").Replace("Ç", "ç")
-                       .Replace("Ğ", "ğ").Replace("Ö", "ö")
-                       .Replace("Ü", "ü").ToLowerInvariant();
-        }
+        var barkodTemiz = SearchHelper.NormalizeCode(u.Barkod);
+        var rafTemiz = SearchHelper.NormalizeCode(u.RafKodu);
+        var oemKodlari = string.Join(" ", u.OEMKodlari);
+        var oemTemiz = string.Join(" ", u.OEMKodlari.Select(SearchHelper.NormalizeCode));
+        var altKodlar = string.Join(" ", u.AlternatifKodListesi);
 
-        return Normalize(source).Contains(Normalize(search));
+        return $"{u.ParcaAdi} {u.Barkod} {barkodTemiz} {oemKodlari} {oemTemiz} {altKodlar} {u.UreticiFirma} {u.UyumluMarkalarMetni} {u.RafKodu} {rafTemiz}";
     }
 
-    private bool MatchCode(string? source, string cleanSearch)
+    private static bool IsExactBarcodeOrOemMatch(UrunKartDto u, string cleanQuery)
     {
-        if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(cleanSearch)) return false;
-        
-        string Normalize(string text)
-        {
-            return text.Replace(" ", "").Replace("-", "").ToLowerInvariant();
-        }
+        if (string.IsNullOrEmpty(cleanQuery))
+            return false;
 
-        return Normalize(source).Contains(cleanSearch);
+        if (!string.IsNullOrEmpty(u.Barkod) && SearchHelper.NormalizeCode(u.Barkod) == cleanQuery)
+            return true;
+
+        return u.OEMKodlari.Any(k => !string.IsNullOrEmpty(k) && SearchHelper.NormalizeCode(k) == cleanQuery);
     }
 
-    private bool _isFiltering = false;
-
-    private void ApplyFilters()
+    private static List<UrunKartDto> ComputeFilteredUrunler(
+        List<UrunKartDto> source,
+        Kategori? anaKategori,
+        Kategori? altKategori,
+        List<Kategori> tumKategoriler,
+        string? listeFiltre)
     {
-        if (_isFiltering) return;
-        
-        try
+        IEnumerable<UrunKartDto> filtered = source;
+
+        if (anaKategori != null && anaKategori.Id > 0)
         {
-            _isFiltering = true;
-            
-            var filtered = _allUrunler.AsEnumerable();
-
-            if (SeciliAnaKategori != null && SeciliAnaKategori.Id > 0)
+            if (altKategori != null && altKategori.Id > 0)
             {
-                if (SeciliAltKategori != null && SeciliAltKategori.Id > 0)
-                {
-                    filtered = filtered.Where(u => u.KategoriId == SeciliAltKategori.Id);
-                }
-                else
-                {
-                    // Sadece seçili ana kategoriye ve o ana kategoriye bağlı alt kategorilere ait ürünler
-                    var anaKategoriVeAltKategoriler = _tumKategorilerDb
-                        .Where(k => k.Id == SeciliAnaKategori.Id || k.UstKategoriId == SeciliAnaKategori.Id)
-                        .Select(k => k.Id).ToList();
-
-                    filtered = filtered.Where(u => u.KategoriId.HasValue && anaKategoriVeAltKategoriler.Contains(u.KategoriId.Value));
-                }
-            }
-
-            if (!string.IsNullOrWhiteSpace(ListeFiltre))
-            {
-                var query = ListeFiltre;
-                var cleanSearch = query.Replace(" ", "").Replace("-", "").Trim().ToLowerInvariant();
-                
-                filtered = filtered.Where(u => 
-                    ContainsTurkish(u.ParcaAdi, query) || 
-                    (u.RafKodu != null && MatchCode(u.RafKodu, cleanSearch)) ||
-                    ContainsTurkish(u.UreticiFirma, query) ||
-                    (u.Barkod != null && MatchCode(u.Barkod, cleanSearch)) ||
-                    u.AlternatifKodListesi.Any(a => MatchCode(a, cleanSearch)));
-            }
-
-            if (Application.Current?.Dispatcher != null)
-            {
-                Application.Current.Dispatcher.Invoke(() => 
-                {
-                    Urunler = new ObservableCollection<UrunKartDto>(filtered.ToList());
-                });
+                filtered = filtered.Where(u => u.KategoriId == altKategori.Id);
             }
             else
             {
-                Urunler = new ObservableCollection<UrunKartDto>(filtered.ToList());
+                var anaKategoriVeAltKategoriler = tumKategoriler
+                    .Where(k => k.Id == anaKategori.Id || k.UstKategoriId == anaKategori.Id)
+                    .Select(k => k.Id)
+                    .ToHashSet();
+
+                filtered = filtered.Where(u => u.KategoriId.HasValue && anaKategoriVeAltKategoriler.Contains(u.KategoriId.Value));
             }
         }
-        finally
+
+        if (!string.IsNullOrWhiteSpace(listeFiltre))
         {
-            _isFiltering = false;
+            var tokens = SearchHelper.Tokenize(listeFiltre);
+            var cleanQuery = SearchHelper.NormalizeCode(listeFiltre);
+
+            filtered = filtered
+                .Where(u => SearchHelper.MatchesAllTokens(BuildSearchText(u), tokens))
+                .OrderByDescending(u => IsExactBarcodeOrOemMatch(u, cleanQuery));
+        }
+
+        return filtered.ToList();
+    }
+
+    private async Task ApplyFiltersAsync(int? selectUrunId = null, CancellationToken cancellationToken = default)
+    {
+        if (_isDisposed || cancellationToken.IsCancellationRequested) return;
+
+        int requestId = Interlocked.Increment(ref _filterRequestId);
+        var sourceSnapshot = _allUrunler as List<UrunKartDto> ?? _allUrunler.ToList();
+        var anaKat = SeciliAnaKategori;
+        var altKat = SeciliAltKategori;
+        var tumKatSnapshot = _tumKategorilerDb.ToList();
+        var filtre = ListeFiltre;
+
+        var filteredList = await Task.Run(
+            () => ComputeFilteredUrunler(sourceSnapshot, anaKat, altKat, tumKatSnapshot, filtre),
+            cancellationToken);
+
+        if (_isDisposed || cancellationToken.IsCancellationRequested || requestId != _filterRequestId)
+            return;
+
+        if (Application.Current?.Dispatcher != null)
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                if (_isDisposed || requestId != _filterRequestId) return;
+                Urunler = new ObservableCollection<UrunKartDto>(filteredList);
+                if (selectUrunId.HasValue)
+                {
+                    SelectedUrun = Urunler.FirstOrDefault(u => u.Id == selectUrunId.Value);
+                }
+            });
+        }
+        else
+        {
+            Urunler = new ObservableCollection<UrunKartDto>(filteredList);
+            if (selectUrunId.HasValue)
+            {
+                SelectedUrun = Urunler.FirstOrDefault(u => u.Id == selectUrunId.Value);
+            }
         }
     }
 
@@ -756,65 +790,82 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
 
         BarkodGiris = string.Empty;
 
-        if (!IsHizliSatisModu)
+        try
         {
-            if (AnaKategoriler.Any())
+            if (!IsHizliSatisModu)
             {
-                SeciliAnaKategori = AnaKategoriler.First();
-            }
-
-            ListeFiltre = barkod;
-            ApplyFilters();
-
-            if (!Urunler.Any())
-            {
-                var scanResult = await _productService.ProcessBarcodeScanAsync(barkod, isDirectSale: false);
-                if (scanResult.IsSuccess && scanResult.Data != null && scanResult.Data.EslesenUrunler.Any())
+                if (AnaKategoriler.Any())
                 {
-                    _allUrunler = scanResult.Data.EslesenUrunler;
-                    Urunler = new ObservableCollection<UrunKartDto>(scanResult.Data.EslesenUrunler);
-                    SelectedUrun = Urunler.FirstOrDefault();
+                    SeciliAnaKategori = AnaKategoriler.First();
+                }
+
+                ListeFiltre = barkod;
+                _searchCts?.Cancel();
+                await ApplyFiltersAsync();
+
+                if (!Urunler.Any())
+                {
+                    var scanResult = await _productService.ProcessBarcodeScanAsync(barkod, isDirectSale: false);
+                    if (scanResult.IsSuccess && scanResult.Data != null && scanResult.Data.EslesenUrunler.Any())
+                    {
+                        var allList = _allUrunler.ToList();
+                        foreach (var found in scanResult.Data.EslesenUrunler)
+                        {
+                            if (!allList.Any(u => u.Id == found.Id))
+                            {
+                                allList.Add(found);
+                            }
+                        }
+                        _allUrunler = allList;
+                        Urunler = new ObservableCollection<UrunKartDto>(scanResult.Data.EslesenUrunler);
+                        SelectedUrun = Urunler.FirstOrDefault();
+                        ShowSatisBildirim(scanResult.Message, geriAlAktif: false, isUyari: false, sureMs: 3000);
+                    }
+                    else
+                    {
+                        ShowSatisBildirim($"⚠ {scanResult.Message}", geriAlAktif: false, isUyari: true, sureMs: 4000);
+                    }
                 }
                 else
                 {
-                    ShowSatisBildirim($"⚠ {scanResult.Message}", geriAlAktif: false, isUyari: true, sureMs: 4000);
+                    SelectedUrun = Urunler.FirstOrDefault();
                 }
+
+                return;
             }
-            else
+
+            var result = await _productService.ProcessBarcodeScanAsync(barkod, isDirectSale: true);
+            if (!result.IsSuccess || result.Data == null)
             {
+                if (result.Data?.IslemGorenUrun != null)
+                {
+                    UpdateLocalStock(result.Data.IslemGorenUrun);
+                }
+                ShowSatisBildirim($"⚠ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
+                return;
+            }
+
+            if (result.Data.CokluEslesme)
+            {
+                _allUrunler = result.Data.EslesenUrunler;
+                Urunler = new ObservableCollection<UrunKartDto>(result.Data.EslesenUrunler);
                 SelectedUrun = Urunler.FirstOrDefault();
+                ShowSatisBildirim($"ℹ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 6000);
+                return;
             }
 
-            return;
-        }
-
-        var result = await _productService.ProcessBarcodeScanAsync(barkod, isDirectSale: true);
-        if (!result.IsSuccess || result.Data == null)
-        {
-            if (result.Data?.IslemGorenUrun != null)
+            if (result.Data.TekilUrunSatildi && result.Data.IslemGorenUrun != null)
             {
-                UpdateLocalStock(result.Data.IslemGorenUrun);
+                var guncel = result.Data.IslemGorenUrun;
+                _sonSatilanUrunId = guncel.Id;
+
+                UpdateLocalStock(guncel);
+                ShowSatisBildirim(result.Message, geriAlAktif: true, isUyari: false, sureMs: 8000);
             }
-            ShowSatisBildirim($"⚠ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
-            return;
         }
-
-        if (result.Data.CokluEslesme)
+        catch (Exception ex)
         {
-            _allUrunler = result.Data.EslesenUrunler;
-            Urunler = new ObservableCollection<UrunKartDto>(result.Data.EslesenUrunler);
-            SelectedUrun = Urunler.FirstOrDefault();
-            ShowSatisBildirim($"ℹ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 6000);
-            return;
-        }
-
-        if (result.Data.TekilUrunSatildi && result.Data.IslemGorenUrun != null)
-        {
-            var guncel = result.Data.IslemGorenUrun;
-            _sonSatilanUrunId = guncel.Id;
-
-            UpdateLocalStock(guncel);
-            ShowSatisBildirim(result.Message, geriAlAktif: true, isUyari: false, sureMs: 8000);
+            ShowSatisBildirim($"⚠ Barkod işlemi sırasında hata oluştu: {ex.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
         }
     }
 
@@ -902,7 +953,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void Dispose()
+    public void Cleanup()
     {
         if (_isDisposed) return;
         _isDisposed = true;
@@ -916,6 +967,11 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         _satisBildirimCts?.Dispose();
         _satisBildirimCts = null;
 
-        GC.SuppressFinalize(this);
+        Urunler.Clear();
+        _allUrunler = Array.Empty<UrunKartDto>();
+        SelectedUrun = null;
+        AnaKategoriler.Clear();
+        AltKategoriler.Clear();
+        _tumKategorilerDb.Clear();
     }
 }

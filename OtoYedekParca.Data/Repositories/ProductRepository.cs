@@ -18,6 +18,7 @@ public class ProductRepository : IProductRepository
     public async Task<Urun?> GetByIdAsync(int id)
     {
         return await _context.Urunler
+            .AsSplitQuery()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
             .Include(u => u.Kategori)
@@ -28,6 +29,7 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Urunler
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
             .Include(u => u.Kategori)
@@ -60,6 +62,7 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Urunler
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
             .Include(u => u.Kategori)
@@ -67,26 +70,36 @@ public class ProductRepository : IProductRepository
             .ToListAsync();
     }
 
+    private static string EscapeLikePattern(string value)
+    {
+        return value
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
+    }
+
     public async Task<IEnumerable<Urun>> SearchAsync(string query)
     {
         if (string.IsNullOrWhiteSpace(query))
             return await GetAllAsync();
 
-        var cleanSearch = query.Replace(" ", "").Replace("-", "").Trim().ToLower();
-        var searchKey = query.ToLower();
-        var q = $"%{query}%";
+        var trimmed = query.Trim();
+        var cleanSearch = trimmed.Replace(" ", "").Replace("-", "");
+        var likePattern = $"%{EscapeLikePattern(trimmed)}%";
+        var cleanLikePattern = $"%{EscapeLikePattern(cleanSearch)}%";
 
         return await _context.Urunler
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
             .Include(u => u.Kategori)
-            .Where(u => 
-                (u.ParcaAdi != null && u.ParcaAdi.ToLower().Contains(searchKey)) ||
-                (u.UreticiFirma != null && u.UreticiFirma.ToLower().Contains(searchKey)) ||
-                (u.RafKodu != null && u.RafKodu.Replace(" ", "").Replace("-", "").ToLower().Contains(cleanSearch)) ||
-                (u.Barkod != null && u.Barkod.Replace(" ", "").Replace("-", "").ToLower().Contains(cleanSearch)) ||
-                u.AlternatifKodlar.Any(a => a.Kod != null && a.Kod.Replace(" ", "").Replace("-", "").ToLower().Contains(cleanSearch)))
+            .Where(u =>
+                (u.ParcaAdi != null && EF.Functions.ILike(u.ParcaAdi, likePattern, "\\")) ||
+                (u.UreticiFirma != null && EF.Functions.ILike(u.UreticiFirma, likePattern, "\\")) ||
+                (u.RafKodu != null && EF.Functions.ILike(u.RafKodu.Replace(" ", "").Replace("-", ""), cleanLikePattern, "\\")) ||
+                (u.Barkod != null && EF.Functions.ILike(u.Barkod.Replace(" ", "").Replace("-", ""), cleanLikePattern, "\\")) ||
+                u.AlternatifKodlar.Any(a => a.Kod != null && EF.Functions.ILike(a.Kod.Replace(" ", "").Replace("-", ""), cleanLikePattern, "\\")))
             .ToListAsync();
     }
 
@@ -114,6 +127,7 @@ public class ProductRepository : IProductRepository
         
         return await _context.Urunler
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
             .Include(u => u.Kategori)
