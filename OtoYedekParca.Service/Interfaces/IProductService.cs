@@ -9,8 +9,8 @@ public interface IProductService
     Task<ServiceResult<IEnumerable<UrunKartDto>>> GetProductsByBrandAsync(int markaId);
     Task<ServiceResult<IEnumerable<UrunKartDto>>> SearchProductsAsync(string query);
     Task<ServiceResult<UrunDetayDto>> GetProductByIdAsync(int id);
-    Task<ServiceResult> DecreaseStockAsync(int urunId, int adet = 1);
-    Task<ServiceResult> IncreaseStockAsync(int urunId, int adet = 1);
+    Task<ServiceResult<int>> DecreaseStockAsync(int urunId, int adet = 1);
+    Task<ServiceResult<int>> IncreaseStockAsync(int urunId, int adet = 1);
     Task<ServiceResult> CreateProductAsync(UrunKayitDto dto);
     Task<ServiceResult> UpdateProductAsync(int id, UrunKayitDto dto);
     Task<ServiceResult> DeleteProductAsync(int id);

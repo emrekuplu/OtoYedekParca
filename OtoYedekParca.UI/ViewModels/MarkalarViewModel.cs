@@ -44,6 +44,11 @@ public partial class MarkalarViewModel : ObservableObject
     private static List<MarkaCardItem>? _cachedAllCards = null;
     private List<MarkaCardItem> _allCards = new();
 
+    public static void InvalidateCache()
+    {
+        _cachedAllCards = null;
+    }
+
     [ObservableProperty]
     private string _markaFiltre = string.Empty;
 
@@ -104,6 +109,8 @@ public partial class MarkalarViewModel : ObservableObject
     {
         try
         {
+            _cachedAllCards = null;
+
             var data = await Task.Run(async () => {
                 using var scope = _scopeFactory.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
@@ -161,7 +168,7 @@ public partial class MarkalarViewModel : ObservableObject
                 });
             }
         }
-        catch (Exception ex)
+        catch
         {
             
         }
@@ -567,7 +574,7 @@ public partial class MarkalarViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task YenileAsync()
+    public async Task YenileAsync()
     {
         _cachedAllCards = null;
         await LoadMarkalarAsync();
@@ -606,6 +613,7 @@ public partial class MarkalarViewModel : ObservableObject
                 MessageBox.Show($"'{card.Baslik}' markası başarıyla silindi.", "Bilgi", MessageBoxButton.OK, MessageBoxImage.Information);
                 
                 // Local state update
+                _cachedAllCards = null;
                 Markalar.Remove(card);
                 _allCards.Remove(card);
             }

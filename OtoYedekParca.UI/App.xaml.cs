@@ -78,7 +78,7 @@ public partial class App : Application
                         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                         await context.Database.MigrateAsync();
 
-                        // PostgreSQL Trigger ve Fonksiyonunun Kesin Varlığını Sağla
+                        // PostgreSQL Trigger ve Fonksiyonlarının Kesin Varlığını Sağla (Urunler ve Markalar - Lock-safe)
                         var sql = @"
                             CREATE OR REPLACE FUNCTION notify_urun_degisiklik()
                             RETURNS trigger AS $$
@@ -88,10 +88,28 @@ public partial class App : Application
                             END;
                             $$ LANGUAGE plpgsql;
 
-                            DROP TRIGGER IF EXISTS trg_urun_degisiklik ON ""Urunler"";
-                            CREATE TRIGGER trg_urun_degisiklik
-                            AFTER INSERT OR UPDATE OR DELETE ON ""Urunler""
-                            FOR EACH ROW EXECUTE FUNCTION notify_urun_degisiklik();
+                            CREATE OR REPLACE FUNCTION notify_marka_degisiklik()
+                            RETURNS trigger AS $$
+                            BEGIN
+                                PERFORM pg_notify('parca_degisim_kanali', 'marka');
+                                RETURN NULL;
+                            END;
+                            $$ LANGUAGE plpgsql;
+
+                            DO $$
+                            BEGIN
+                                IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_urun_degisiklik') THEN
+                                    CREATE TRIGGER trg_urun_degisiklik
+                                    AFTER INSERT OR UPDATE OR DELETE ON ""Urunler""
+                                    FOR EACH ROW EXECUTE FUNCTION notify_urun_degisiklik();
+                                END IF;
+
+                                IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_marka_degisiklik') THEN
+                                    CREATE TRIGGER trg_marka_degisiklik
+                                    AFTER INSERT OR UPDATE OR DELETE ON ""Markalar""
+                                    FOR EACH STATEMENT EXECUTE FUNCTION notify_marka_degisiklik();
+                                END IF;
+                            END $$;
                         ";
                         await context.Database.ExecuteSqlRawAsync(sql);
 
@@ -104,14 +122,14 @@ public partial class App : Application
                         // await seeder.SeedDummyProductsAsync(10000);
                     }
 
-                    // İşlemler bitince UI'a haber ver ve Markaları Yükle
+                    // İşlemler bitince önbelleği sıfırlayarak UI'da Markaları taze yükle
                     var vm = ServiceProvider.GetService<MarkalarViewModel>();
                     if (vm != null)
                     {
-                        await vm.LoadMarkalarAsync();
+                        await vm.YenileAsync();
                     }
                 }
-                catch (Exception ex)
+                catch
                 {
                     // DB Başlatma Hatası loglanabilir
                 }

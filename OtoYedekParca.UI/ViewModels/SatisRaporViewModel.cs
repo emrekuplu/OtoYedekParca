@@ -21,6 +21,7 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     private List<SatisRaporDto> _allItems = new();
     private bool _isDisposed;
     private bool _isBulkDateUpdating;
+    private bool _pendingRefresh;
 
     [ObservableProperty]
     private bool _isTarihAraligiModu;
@@ -37,9 +38,11 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ToplamKalemSayisi))]
     [NotifyPropertyChangedFor(nameof(ToplamSatilanUrunAdedi))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private ObservableCollection<SatisRaporDto> _raporListesi = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -47,6 +50,7 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
 
     public int ToplamKalemSayisi => RaporListesi.Count;
     public int ToplamSatilanUrunAdedi => RaporListesi.Sum(x => x.ToplamSatilanAdet);
+    public bool IsEmpty => !IsBusy && RaporListesi.Count == 0;
 
     public SatisRaporViewModel(
         IProductService productService,
@@ -71,7 +75,20 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
 
         try
         {
-            await RaporGetirInternalAsync(showErrorDialog: false);
+            if (Application.Current?.Dispatcher != null && !Application.Current.Dispatcher.CheckAccess())
+            {
+                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                {
+                    if (!_isDisposed)
+                    {
+                        await RaporGetirInternalAsync(showErrorDialog: false);
+                    }
+                });
+            }
+            else
+            {
+                await RaporGetirInternalAsync(showErrorDialog: false);
+            }
         }
         catch
         {
@@ -220,7 +237,12 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
 
     private async Task RaporGetirInternalAsync(bool showErrorDialog)
     {
-        if (_isDisposed || IsBusy) return;
+        if (_isDisposed) return;
+        if (IsBusy)
+        {
+            _pendingRefresh = true;
+            return;
+        }
 
         IsBusy = true;
         try
@@ -248,6 +270,11 @@ public partial class SatisRaporViewModel : ObservableObject, IDisposable
         finally
         {
             IsBusy = false;
+            if (_pendingRefresh && !_isDisposed)
+            {
+                _pendingRefresh = false;
+                await RaporGetirInternalAsync(showErrorDialog: false);
+            }
         }
     }
 

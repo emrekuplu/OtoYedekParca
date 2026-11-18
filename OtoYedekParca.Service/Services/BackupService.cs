@@ -36,7 +36,8 @@ public class BackupService : IBackupService
                     .Include(p => p.UyumluMarkalar)
                     .Include(p => p.AlternatifKodlar)
                     .AsNoTracking()
-                    .ToListAsync()
+                    .ToListAsync(),
+                StockMovements = await context.StokHareketleri.AsNoTracking().ToListAsync()
             };
 
             var options = new JsonSerializerOptions
@@ -82,10 +83,11 @@ public class BackupService : IBackupService
 
             try
             {
-                await context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE \"Markalar\", \"Urunler\", \"ParcaBarkodKodlari\", \"UrunMarkalar\" CASCADE;");
+                await context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE \"Markalar\", \"Urunler\", \"ParcaBarkodKodlari\", \"UrunMarkalar\", \"StokHareketleri\" CASCADE;");
 
                 var brands = backupData.Brands ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka>();
                 var products = backupData.Products ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.Urun>();
+                var stockMovements = backupData.StockMovements ?? new System.Collections.Generic.List<OtoYedekParca.Core.Entities.StokHareketi>();
 
                 await context.Markalar.AddRangeAsync(brands);
                 
@@ -106,12 +108,23 @@ public class BackupService : IBackupService
                     await context.Urunler.AddAsync(product);
                 }
 
+                var validProductIds = products.Select(p => p.Id).ToHashSet();
+                foreach (var sm in stockMovements)
+                {
+                    if (validProductIds.Contains(sm.UrunId))
+                    {
+                        sm.Urun = null;
+                        await context.StokHareketleri.AddAsync(sm);
+                    }
+                }
+
                 await context.SaveChangesAsync();
 
                 await context.Database.ExecuteSqlRawAsync(@"
                     SELECT setval(pg_get_serial_sequence('""Markalar""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""Markalar"";
                     SELECT setval(pg_get_serial_sequence('""Urunler""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""Urunler"";
                     SELECT setval(pg_get_serial_sequence('""ParcaBarkodKodlari""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""ParcaBarkodKodlari"";
+                    SELECT setval(pg_get_serial_sequence('""StokHareketleri""', 'Id'), coalesce(max(""Id""), 1), max(""Id"") IS NOT null) FROM ""StokHareketleri"";
                 ");
 
                 await transaction.CommitAsync();
@@ -136,4 +149,5 @@ public class BackupDto
     public DateTime BackupDate { get; set; }
     public System.Collections.Generic.List<OtoYedekParca.Core.Entities.Marka> Brands { get; set; } = new();
     public System.Collections.Generic.List<OtoYedekParca.Core.Entities.Urun> Products { get; set; } = new();
+    public System.Collections.Generic.List<OtoYedekParca.Core.Entities.StokHareketi> StockMovements { get; set; } = new();
 }

@@ -30,6 +30,7 @@ public class ProductRepository : IProductRepository
             .AsNoTracking()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
+            .Include(u => u.Kategori)
             .ToListAsync();
     }
 
@@ -61,6 +62,7 @@ public class ProductRepository : IProductRepository
             .AsNoTracking()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
+            .Include(u => u.Kategori)
             .Where(u => u.UyumluMarkalar.Any(m => m.Id == markaId))
             .ToListAsync();
     }
@@ -114,6 +116,7 @@ public class ProductRepository : IProductRepository
             .AsNoTracking()
             .Include(u => u.AlternatifKodlar)
             .Include(u => u.UyumluMarkalar)
+            .Include(u => u.Kategori)
             .Where(u => u.GuncellenmeTarihi >= utcSince)
             .ToListAsync();
     }

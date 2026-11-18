@@ -77,7 +77,7 @@
                 <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="Gün Sonu / Satış Raporu"
                                FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
-                    <TextBlock Text="Seçilen tarih aralığında stok düşümü yapılan tüm satış kalemlerinin özeti"
+                    <TextBlock Text="Seçilen tarihte stok düşümü yapılan tüm satış kalemlerinin özeti"
                                FontSize="12" Foreground="#64748B" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
@@ -449,21 +449,12 @@
                     </DataGrid>
 
                     <!-- Boş Liste Mesajı -->
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Items.Count, ElementName=RaporDataGrid}" Value="0">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9F9;"
-                                   FontSize="32" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                        <TextBlock Text="Seçilen tarih aralığında satış kaydı bulunamadı."
-                                   FontSize="15" FontWeight="SemiBold" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                   FontSize="34" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock Text="Seçili tarihte henüz satış kaydı bulunmuyor."
+                                   FontSize="14.5" FontWeight="Medium" Foreground="#94A3B8" HorizontalAlignment="Center"/>
                     </StackPanel>
 
                     <!-- Yükleniyor Göstergesi -->

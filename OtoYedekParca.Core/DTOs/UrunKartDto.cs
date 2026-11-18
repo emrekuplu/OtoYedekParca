@@ -44,6 +44,7 @@ public class UrunKartDto : INotifyPropertyChanged
 
     public int KritikStok { get; set; } = 2;
     public bool IsKritikStok => StokMiktari <= KritikStok;
+    public List<int> UyumluMarkaIdleri { get; set; } = new();
     public List<string> UyumluMarkaAdlari { get; set; } = new();
     public string UyumluMarkalarMetni => UyumluMarkaAdlari.Any() ? string.Join(", ", UyumluMarkaAdlari) : "Belirtilmemiş";
     

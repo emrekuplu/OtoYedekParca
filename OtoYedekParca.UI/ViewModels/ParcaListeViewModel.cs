@@ -78,6 +78,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
     private bool _isSatisBildirimUyari;
 
     private int? _sonSatilanUrunId;
+    private bool _isUndoing;
     private System.Threading.CancellationTokenSource? _satisBildirimCts;
 
     [ObservableProperty]
@@ -141,7 +142,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 });
             }
         }
-        catch (Exception ex)
+        catch
         {
             
         }
@@ -215,7 +216,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 await PerformDeltaSyncAsync(scopedProductService);
             }
         }
-        catch (Exception ex)
+        catch
         {
             
         }
@@ -223,7 +224,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
 
     private async Task PerformDeltaSyncAsync(IProductService? scopedProductService = null)
     {
-        if (IsBusy) return;
+        if (_isDisposed || IsBusy) return;
 
         if (scopedProductService != null)
         {
@@ -239,7 +240,11 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
 
     private async Task ExecuteDeltaSyncInternalAsync(IProductService scopedProductService)
     {
+        if (_isDisposed) return;
+
         var result = await scopedProductService.GetUpdatedProductsAsync(_sonKontrolTarihi);
+        if (_isDisposed) return;
+
         if (result.IsSuccess && result.Data != null && result.Data.Any())
         {
             _sonKontrolTarihi = DateTime.UtcNow;
@@ -248,45 +253,41 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
             {
                 await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
+                    if (_isDisposed) return;
+
+                    var selectedId = SelectedUrun?.Id;
                     var allUrunlerList = _allUrunler.ToList();
-                    
+
                     foreach (var updated in result.Data)
                     {
-                        // Listedeki durumu bul
                         var existingAll = allUrunlerList.FirstOrDefault(u => u.Id == updated.Id);
-                        var existingUI = Urunler.FirstOrDefault(u => u.Id == updated.Id);
+                        bool matchesBrand = !_currentMarkaId.HasValue || updated.UyumluMarkaIdleri.Contains(_currentMarkaId.Value);
 
                         if (existingAll != null)
                         {
-                            // Update
-                            var indexAll = allUrunlerList.IndexOf(existingAll);
-                            allUrunlerList[indexAll] = updated;
-                        }
-                        else
-                        {
-                            // Insert - Eğer mevcut filtreye (Marka vb) uyuyorsa eklenebilir. 
-                            // Basitlik açısından sadece Tüm Parçalar açıksa ekleyelim.
-                            if (_currentMarkaId == null && string.IsNullOrEmpty(_currentArama))
+                            if (matchesBrand)
                             {
-                                allUrunlerList.Add(updated);
+                                var indexAll = allUrunlerList.IndexOf(existingAll);
+                                allUrunlerList[indexAll] = updated;
+                            }
+                            else
+                            {
+                                allUrunlerList.Remove(existingAll);
                             }
                         }
-
-                        if (existingUI != null)
+                        else if (matchesBrand && string.IsNullOrEmpty(_currentArama))
                         {
-                            var indexUI = Urunler.IndexOf(existingUI);
-                            Urunler[indexUI] = updated; // Bu UI'da değişimi tetikler
-                        }
-                        else
-                        {
-                            if (_currentMarkaId == null && string.IsNullOrEmpty(_currentArama))
-                            {
-                                Urunler.Add(updated);
-                            }
+                            allUrunlerList.Add(updated);
                         }
                     }
-                    
+
                     _allUrunler = allUrunlerList;
+                    ApplyFilters();
+
+                    if (selectedId.HasValue)
+                    {
+                        SelectedUrun = Urunler.FirstOrDefault(u => u.Id == selectedId.Value);
+                    }
                 });
             }
         }
@@ -332,7 +333,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 }
             }
         }
-        catch (Exception ex)
+        catch
         {
             
         }
@@ -370,7 +371,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 }
             }
         }
-        catch (Exception ex)
+        catch
         {
             
         }
@@ -408,7 +409,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
                 }
             }
         }
-        catch (Exception ex)
+        catch
         {
             
         }
@@ -619,11 +620,14 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         try
         {
             var result = await _productService.DecreaseStockAsync(urun.Id, 1);
-            if (result.IsSuccess)
+            if (result.Data >= 0)
             {
-                urun.StokMiktari--;
+                urun.StokMiktari = result.Data;
+                var allItem = _allUrunler.FirstOrDefault(u => u.Id == urun.Id);
+                if (allItem != null) allItem.StokMiktari = result.Data;
             }
-            else
+
+            if (!result.IsSuccess)
             {
                 MessageBox.Show(result.Message, "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
@@ -642,11 +646,14 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         try
         {
             var result = await _productService.IncreaseStockAsync(urun.Id, 1);
-            if (result.IsSuccess)
+            if (result.Data >= 0)
             {
-                urun.StokMiktari++;
+                urun.StokMiktari = result.Data;
+                var allItem = _allUrunler.FirstOrDefault(u => u.Id == urun.Id);
+                if (allItem != null) allItem.StokMiktari = result.Data;
             }
-            else
+
+            if (!result.IsSuccess)
             {
                 MessageBox.Show(result.Message, "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
@@ -708,6 +715,7 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         var window = _serviceProvider.GetRequiredService<YeniMarkaWindow>();
         if (window.ShowDialog() == true)
         {
+            MarkalarViewModel.InvalidateCache();
             await ReloadDataAsync();
         }
     }
@@ -777,6 +785,10 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
         var result = await _productService.ProcessBarcodeScanAsync(barkod, isDirectSale: true);
         if (!result.IsSuccess || result.Data == null)
         {
+            if (result.Data?.IslemGorenUrun != null)
+            {
+                UpdateLocalStock(result.Data.IslemGorenUrun);
+            }
             ShowSatisBildirim($"⚠ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
             return;
         }
@@ -803,20 +815,30 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
     [RelayCommand]
     public async Task SonSatisiGeriAlAsync()
     {
-        if (!_sonSatilanUrunId.HasValue) return;
+        if (_isUndoing || !_sonSatilanUrunId.HasValue) return;
 
+        _isUndoing = true;
         var urunId = _sonSatilanUrunId.Value;
-        var result = await _productService.UndoLastBarcodeSaleAsync(urunId);
+        _sonSatilanUrunId = null;
+        GeriAlGorunur = false;
 
-        if (result.IsSuccess && result.Data != null)
+        try
         {
-            UpdateLocalStock(result.Data);
-            _sonSatilanUrunId = null;
-            ShowSatisBildirim(result.Message, geriAlAktif: false, isUyari: false, sureMs: 4000);
+            var result = await _productService.UndoLastBarcodeSaleAsync(urunId);
+
+            if (result.IsSuccess && result.Data != null)
+            {
+                UpdateLocalStock(result.Data);
+                ShowSatisBildirim(result.Message, geriAlAktif: false, isUyari: false, sureMs: 4000);
+            }
+            else
+            {
+                ShowSatisBildirim($"⚠ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
+            }
         }
-        else
+        finally
         {
-            ShowSatisBildirim($"⚠ {result.Message}", geriAlAktif: false, isUyari: true, sureMs: 5000);
+            _isUndoing = false;
         }
     }
 

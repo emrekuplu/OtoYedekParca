@@ -142,8 +142,12 @@ public partial class YeniParcaViewModel : ObservableObject
         SeciliAnaKategori = null;
         SeciliAltKategori = null;
 
-        var context = _serviceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
-        _tumKategorilerDb = System.Linq.Enumerable.ToList(context.Kategoriler);
+        using (var scope = _serviceProvider.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
+            _tumKategorilerDb = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+                Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(context.Kategoriler));
+        }
         
         foreach (var k in System.Linq.Enumerable.OrderBy(_tumKategorilerDb.Where(x => x.UstKategoriId == null), x => x.Id))
         {
@@ -185,8 +189,12 @@ public partial class YeniParcaViewModel : ObservableObject
         SeciliAnaKategori = null;
         SeciliAltKategori = null;
 
-        var context = _serviceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
-        _tumKategorilerDb = System.Linq.Enumerable.ToList(context.Kategoriler);
+        using (var scope = _serviceProvider.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<OtoYedekParca.Data.Context.AppDbContext>();
+            _tumKategorilerDb = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+                Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(context.Kategoriler));
+        }
         
         foreach (var k in System.Linq.Enumerable.OrderBy(_tumKategorilerDb.Where(x => x.UstKategoriId == null), x => x.Id))
         {

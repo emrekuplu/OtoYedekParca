@@ -36,7 +36,7 @@ public partial class MainViewModel : ObservableObject
             Navigation.NavigateTo<MarkalarViewModel>();
             await Task.CompletedTask;
         }
-        catch (Exception ex)
+        catch
         {
             
         }
