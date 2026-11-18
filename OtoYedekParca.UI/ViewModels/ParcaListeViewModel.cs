@@ -743,6 +743,12 @@ public partial class ParcaListeViewModel : ObservableObject, IDisposable
     private void HizliSatisModuSec() => IsHizliSatisModu = true;
 
     [RelayCommand]
+    private void AramaTemizle() => ListeFiltre = string.Empty;
+
+    [RelayCommand]
+    private void BarkodTemizle() => BarkodGiris = string.Empty;
+
+    [RelayCommand]
     public async Task BarkodOkutAsync()
     {
         var barkod = BarkodGiris?.Trim();

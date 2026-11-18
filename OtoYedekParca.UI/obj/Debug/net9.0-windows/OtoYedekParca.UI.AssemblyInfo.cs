@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OtoYedekParca.UI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2fe66c88fabfee007dd91b633518cac85f927797")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+51a5b8b70378050c3ebc20cfb82ec86d5db3b990")]
 [assembly: System.Reflection.AssemblyProductAttribute("OtoYedekParca.UI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OtoYedekParca.UI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

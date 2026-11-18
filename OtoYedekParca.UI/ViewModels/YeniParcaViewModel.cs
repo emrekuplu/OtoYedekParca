@@ -272,6 +272,12 @@ public partial class YeniParcaViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void MarkaAramaTemizle()
+    {
+        MarkaSearchText = string.Empty;
+    }
+
+    [RelayCommand]
     private void TumunuTemizle()
     {
         foreach (var m in Markalar)

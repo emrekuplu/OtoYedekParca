@@ -83,6 +83,12 @@ public partial class MarkalarViewModel : ObservableObject
         IsStokDegeriGizli = !IsStokDegeriGizli;
     }
 
+    [RelayCommand]
+    private void MarkaFiltreTemizle()
+    {
+        MarkaFiltre = string.Empty;
+    }
+
     public MarkalarViewModel(
         IBrandService brandService, 
         IProductService productService, 

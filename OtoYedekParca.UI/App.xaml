@@ -151,20 +151,32 @@
 
         <!-- ─── TextBox Varsayılanı ───────────────────────────────── -->
         <Style TargetType="TextBox">
-            <Setter Property="Padding"          Value="8"/>
-            <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}"/>
-            <Setter Property="BorderThickness"  Value="1"/>
-            <Setter Property="Background"       Value="White"/>
-            <Setter Property="Foreground"       Value="{StaticResource TextBrush}"/>
+            <Setter Property="Padding"                   Value="8,0"/>
+            <Setter Property="VerticalContentAlignment"  Value="Center"/>
+            <Setter Property="BorderBrush"               Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness"           Value="1"/>
+            <Setter Property="Background"                Value="White"/>
+            <Setter Property="Foreground"                Value="{StaticResource TextBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                                CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="0"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
